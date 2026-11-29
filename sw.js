@@ -3,7 +3,7 @@
 // so a new deploy shows up on the following visit automatically. The version
 // suffix is only needed when a change must not wait for that second visit,
 // as with the notification fix this bump ships.
-const CACHE = 'pulse-shell-v3';
+const CACHE = 'pulse-shell-v4';
 // Every cache this app may delete on activate. CacheStorage is partitioned by
 // origin and not by service worker scope, so `caches.keys()` also lists the
 // caches of the other PWA on jogendra-india.github.io (Reef, at /reef/).
