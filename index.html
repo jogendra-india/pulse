@@ -355,6 +355,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                       <div>
                         <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#c9cdbf;">{{ b.label }}</span><span style="font-family:Barlow Condensed;font-weight:700;color:{{ b.color }};">{{ b.sign }}{{ b.value }}</span></div>
                         <div style="height:8px;border-radius:999px;background:#0C0D0A;overflow:hidden;"><div style="height:100%;border-radius:999px;width:{{ b.pct }};background:{{ b.color }};"></div></div>
+                        <div style="color:#6b7061;font-size:11px;margin-top:4px;">{{ b.detail }}</div>
                       </div>
                     </sc-for>
                   </div>
@@ -599,6 +600,27 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                 <button onClick="{{ pAdminAction }}" style="{{ pAdminActionStyle }}">{{ pAdminActionLabel }}</button>
               </div>
             </sc-if>
+
+            <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px 20px;">
+              <button onClick="{{ toggleProfileBreakdown }}" style="display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:none;padding:0;cursor:pointer;color:#F3F5EC;text-align:left;">
+                <div>
+                  <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;">How {{ pScore }} pts add up</div>
+                  <div style="color:#6b7061;font-size:12px;">{{ monthLabel }} · {{ pBreakdownHint }}</div>
+                </div>
+                <span style="color:#9DA391;font-size:14px;">{{ pBreakdownChevron }}</span>
+              </button>
+              <sc-if value="{{ showProfileBreakdown }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:13px;margin-top:16px;">
+                  <sc-for list="{{ pBars }}" as="b" hint-placeholder-count="4">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#c9cdbf;">{{ b.label }}</span><span style="font-family:Barlow Condensed;font-weight:700;color:{{ b.color }};">{{ b.sign }}{{ b.value }}</span></div>
+                      <div style="height:8px;border-radius:999px;background:#0C0D0A;overflow:hidden;"><div style="height:100%;border-radius:999px;width:{{ b.pct }};background:{{ b.color }};"></div></div>
+                      <div style="color:#6b7061;font-size:11px;margin-top:4px;">{{ b.detail }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
               <sc-for list="{{ pStats }}" as="c" hint-placeholder-count="4">
@@ -1976,6 +1998,7 @@ class Component extends DCLogic {
   toggleBreakdown = () => this.setState({ showBreakdown: !this.state.showBreakdown });
   toggleHowPoints = () => this.setState({ showHowPoints: !this.state.showHowPoints });
   toggleHistoryAll = () => this.setState({ historyAll: !this.state.historyAll });
+  toggleProfileBreakdown = () => this.setState({ showProfileBreakdown: !this.state.showProfileBreakdown });
   goBoard = () => this.setTab('board');
   openMe = () => this.openProfile(this.state.meId);
   openProfile = (id) => {
@@ -2422,17 +2445,21 @@ class Component extends DCLogic {
 
     const barsOf = (b) => {
       const arr = [
-        { label: 'Activity (10/session + 1/min)', value: b.activity, color: '#C7F536' },
-        { label: 'Streak this month (15 × days)', value: b.streak, color: '#FF6A3D' },
-        { label: 'Weekly goal (+50)', value: b.weeklyGoal, color: '#FFD23F' },
-        { label: 'Variety (10/type)', value: b.variety, color: '#4DD4FF' },
+        { label: 'Activity (10/session + 1/min)', value: b.activity, color: '#C7F536',
+          detail: b.sessions + ' session' + (b.sessions === 1 ? '' : 's') + ' × 10 + ' + b.minutes + ' min' },
+        { label: 'Streak this month (15 × days)', value: b.streak, color: '#FF6A3D',
+          detail: (b.streak / 15) + ' day' + (b.streak === 15 ? '' : 's') + ' in a row this month × 15' },
+        { label: 'Weekly goal (+50)', value: b.weeklyGoal, color: '#FFD23F',
+          detail: (b.weeklyGoal / 50) + ' week' + (b.weeklyGoal === 50 ? '' : 's') + ' at goal × 50' },
+        { label: 'Variety (10/type)', value: b.variety, color: '#4DD4FF',
+          detail: (b.variety / 10) + ' different type' + (b.variety === 10 ? '' : 's') + ' × 10' },
       ];
       // Personal targets are additive and only appear once you've set one, so
       // they never change a score that has none.
-      if (b.targets) arr.push({ label: 'Targets (≤40/goal)', value: b.targets, color: '#59E6A6' });
+      if (b.targets) arr.push({ label: 'Targets (≤40/goal)', value: b.targets, color: '#59E6A6', detail: 'progress toward personal targets' });
       // Buddy can be negative (penalties) — only show the bar when there's a
       // pairing in play, and colour it red when underwater.
-      if (b.buddy) arr.push({ label: 'Buddy bonus', value: b.buddy, color: b.buddy < 0 ? '#FF5C5C' : '#B78BFF' });
+      if (b.buddy) arr.push({ label: 'Buddy bonus', value: b.buddy, color: b.buddy < 0 ? '#FF5C5C' : '#B78BFF', detail: 'days you and your buddy both logged, minus missed days' });
       const mx = Math.max(1, ...arr.map(x => Math.abs(x.value)));
       arr.forEach(x => { x.pct = Math.round(Math.abs(x.value) / mx * 100) + '%'; x.sign = x.value < 0 ? '' : '+'; });
       return arr;
@@ -2798,6 +2825,8 @@ class Component extends DCLogic {
       onSkipReason: this.onSkipReason, submitSkip: this.submitSkip,
       savingSkip: !!S.savingSkip, submitSkipLabel: S.savingSkip ? 'Filing…' : 'Lock in excuse',
       cancelSkipToday: () => this.cancelSkipToday(mySkip && mySkip.skipId),
+      showProfileBreakdown: !!S.showProfileBreakdown, toggleProfileBreakdown: this.toggleProfileBreakdown,
+      pBreakdownChevron: S.showProfileBreakdown ? '▴' : '▾', pBreakdownHint: S.showProfileBreakdown ? 'activity, streak, goal, variety, buddy, targets' : 'tap to see the calculation',
       pView, pIsMe, pScore: pB.total, pStreak, pRankLabel: pRank ? '#' + pRank : '—', pGoal, pStats, pBars: barsOf(pB),
       pGoalsView, pHasGoals, pCanAddGoal, pNoGoalsLabel, openGoalSheet: this.openGoalSheet,
       pwTotals, pwTop, pwHasTop: pwTop.length > 0, pwSplit, pwHasSplit: pwSplit.length > 0, pwNoSplit: pwSplit.length === 0,
