@@ -340,7 +340,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               <div>
                 <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Date</label>
                 <input type="date" value="{{ form.date }}" min="{{ entryDateMin }}" max="{{ entryDateMax }}" onInput="{{ onDate }}" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
-                <div style="color:#6b7061;font-size:11px;margin-top:6px;">Entries lock at noon the next day — log it while it's fresh.</div>
+                <div style="color:#6b7061;font-size:11px;margin-top:6px;">You can log up to 3 days back — after that the day locks.</div>
               </div>
 
               <div>
@@ -356,6 +356,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                   </sc-for>
                   <button onClick="{{ toggleCustom }}" style="padding:9px 14px;border-radius:999px;border:1px dashed rgba(199,245,54,.5);background:transparent;color:#C7F536;cursor:pointer;font-size:14px;font-weight:600;">＋ Custom</button>
                 </div>
+                <sc-if value="{{ typeHintShow }}" hint-placeholder-val="{{ false }}">
+                  <div style="color:#6b7061;font-size:11px;margin-top:6px;">{{ typeHint }}</div>
+                </sc-if>
                 <sc-if value="{{ form.adding }}" hint-placeholder-val="{{ false }}">
                   <div style="display:flex;gap:8px;margin-top:10px;">
                     <input value="{{ form.customType }}" onInput="{{ onCustom }}" placeholder="New exercise type" style="flex:1;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
@@ -374,7 +377,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
 
               <div>
                 <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Minutes</label>
-                <input type="number" value="{{ form.minutes }}" onInput="{{ onMinutes }}" placeholder="0" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
+                <input type="number" value="{{ form.minutes }}" onInput="{{ onMinutes }}" placeholder="{{ minutesPlaceholder }}"style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
                 <div style="display:flex;gap:8px;margin-top:8px;">
                   <sc-for list="{{ minChips }}" as="m" hint-placeholder-count="4">
                     <button onClick="{{ m.onClick }}" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#c9cdbf;cursor:pointer;font-size:13px;font-weight:600;" style-hover="border-color:#C7F536;color:#C7F536;">{{ m.label }}</button>
@@ -868,7 +871,8 @@ class Component extends DCLogic {
   state = {
     ready: false, users: [], entries: [], meId: null,
     view: 'onboarding', tab: 'home', profileId: null, monthKey: null,
-    form: { date: '', minutes: '', type: 'Running', customType: '', adding: false, time: '', notes: '' },
+    // type '' = not picked by hand: the form uses formType()'s suggestion.
+    form: { date: '', minutes: '', type: '', customType: '', adding: false, time: '', notes: '' },
     nameInput: '', signupPasswordInput: '', goalInput: 150,
     avatarFile: null, avatarPreview: null,  // pending pick, not yet saved
     avatarAdjustOpen: false, avatarFocalX: 50, avatarFocalY: 50, avatarZoom: 100,
@@ -1316,6 +1320,77 @@ class Component extends DCLogic {
     return pal[h % pal.length];
   }
 
+  // ---- smart log-form defaults ----
+  // The logged-in athlete's own entries from the last LOOKBACK days.
+  myRecentEntries(days) {
+    const floor = new Date(); floor.setDate(floor.getDate() - days);
+    const f = this.fmt(floor);
+    return this.state.entries.filter(e => e.userId === this.state.meId && e.date >= f);
+  }
+  // The exercise type to preselect: what this athlete usually logs, leaning
+  // toward recent sessions (two-week half-life), the same weekday and the same
+  // part of the day as the workout being logged. Someone who runs most
+  // mornings but does yoga on Sunday evenings gets each one at the right time.
+  suggestedType(dateStr, timeStr) {
+    const fallback = this.state.typeOptions[0] || 'Running';
+    const mine = this.myRecentEntries(90);
+    if (!mine.length) {
+      const any = this.state.entries.filter(e => e.userId === this.state.meId)
+        .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+      return any ? any.type : fallback;
+    }
+    const ref = this.parse(dateStr || this.today);
+    const part = (h) => (h < 11 ? 0 : h < 16 ? 1 : 2); // morning / afternoon / evening
+    const myPart = part(Number((timeStr || this.nowTimeStr()).slice(0, 2)));
+    const score = {};
+    for (const e of mine) {
+      const d = this.parse(e.date);
+      const age = Math.max(0, (ref - d) / 86400000);
+      let w = Math.pow(0.5, age / 14);
+      if (d.getDay() === ref.getDay()) w *= 1.5;
+      const st = e.startTime ? new Date(e.startTime) : null;
+      // Part of day weighs most: a morning-gym, evening-yoga athlete should
+      // see yoga in the evening even though gym is the bigger habit overall.
+      if (st && !isNaN(st.getTime()) && part(st.getHours()) === myPart) w *= 3;
+      score[e.type] = (score[e.type] || 0) + w;
+    }
+    return Object.keys(score).sort((a, b) => score[b] - score[a])[0] || fallback;
+  }
+  // Median of the athlete's last five sessions of `type`, rounded to 5 — the
+  // placeholder and first quick-pick on the minutes field. Null if never done.
+  usualMinutes(type) {
+    const last = this.state.entries
+      .filter(e => e.userId === this.state.meId && e.type === type && e.minutes > 0)
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 5)
+      .map(e => e.minutes).sort((a, b) => a - b);
+    if (!last.length) return null;
+    return Math.max(5, Math.round(last[Math.floor(last.length / 2)] / 5) * 5);
+  }
+  // Type chips in the order this athlete uses them (recent sessions count
+  // more, same two-week half-life as suggestedType), then the rest of the
+  // palette — plus any type they've logged before that this device's palette
+  // doesn't know (custom types otherwise live per device).
+  orderedTypeOptions() {
+    const counts = {};
+    const now = this.parse(this.today);
+    this.myRecentEntries(90).forEach(e => {
+      const age = Math.max(0, (now - this.parse(e.date)) / 86400000);
+      counts[e.type] = (counts[e.type] || 0) + Math.pow(0.5, age / 14);
+    });
+    const everLogged = this.state.entries.filter(e => e.userId === this.state.meId).map(e => e.type);
+    const all = [...this.state.typeOptions];
+    everLogged.forEach(t => { if (t && !all.includes(t)) all.push(t); });
+    return all
+      .map((t, i) => ({ t, i, n: counts[t] || 0 }))
+      .sort((a, b) => b.n - a.n || a.i - b.i)
+      .map(x => x.t);
+  }
+  // What the form will actually save: an explicit pick, else the suggestion.
+  formType() {
+    const f = this.state.form;
+    return f.type || this.suggestedType(f.date, f.time);
+  }
+
   // ---- scoring ----
   userGoal(id) { const u = this.state.users.find(u => u.id === id); return (u && u.goal) || 150; }
   currentStreak(id) {
@@ -1664,7 +1739,8 @@ class Component extends DCLogic {
     if (this.meIsReadOnly()) { this.toast('Your account is read-only — ask an admin to reactivate it.'); return; }
     const f = this.state.form; const min = Number(f.minutes);
     if (!min || min <= 0) { this.toast('Enter minutes'); return; }
-    if (!f.type) { this.toast('Pick a type'); return; }
+    const type = this.formType();
+    if (!type) { this.toast('Pick a type'); return; }
     const editingId = this.state.editingEntryId;
     const dateStr = f.date || this.today;
     const timeStr = f.time || this.nowTimeStr();
@@ -1673,7 +1749,7 @@ class Component extends DCLogic {
     fd.append('date', dateStr);
     fd.append('start_time', dateStr + 'T' + timeStr + ':00');
     fd.append('minutes', String(min));
-    fd.append('type', f.type);
+    fd.append('type', type);
     fd.append('notes', f.notes || '');
     if (this.state.entryPhotoFile) fd.append('photo', this.state.entryPhotoFile);
     this.setState({ savingEntry: true });
@@ -1686,7 +1762,8 @@ class Component extends DCLogic {
           entries: editingId
             ? this.state.entries.map(x => x.id === editingId ? entry : x)
             : [...this.state.entries, entry],
-          form: { ...f, minutes: '', notes: '' }, editingEntryId: null,
+          // Back to the suggestion for the next one (type '').
+          form: { ...f, minutes: '', notes: '', type: '' }, editingEntryId: null,
           entryPhotoFile: null, entryPhotoPreview: null, savingEntry: false,
         });
         this.toast(editingId ? 'Workout updated' : 'Logged ' + min + ' min!');
@@ -1710,7 +1787,7 @@ class Component extends DCLogic {
   cancelEditEntry = () => {
     this.setState({
       editingEntryId: null,
-      form: { ...this.state.form, date: this.today, minutes: '', time: this.nowTimeStr(), notes: '' },
+      form: { ...this.state.form, date: this.today, minutes: '', time: this.nowTimeStr(), notes: '', type: '' },
       entryPhotoFile: null, entryPhotoPreview: null,
     });
   };
@@ -1861,7 +1938,7 @@ class Component extends DCLogic {
       hasPreferredUser: false, preferredUser: { name: '', color: '#C7F536', avatarNode: '', subtitle: '', onSelectLogin: () => {} },
       otherUsers: [], hasOtherUsers: false, showAllUsers: false, otherUsersToggleLabel: '',
       existingUsers: [], nameInput: '', goalInput: 150, toast: null, navTabs: [], statCards: [], meBars: [],
-      recent: [], typeChips: [], minChips: [], todayEntries: [], boardRest: [], calCells: [], calBlanks: [], groupedDays: [], pStats: [],
+      recent: [], typeChips: [], minChips: [], typeHint: '', typeHintShow: false, minutesPlaceholder: '0', todayEntries: [], boardRest: [], calCells: [], calBlanks: [], groupedDays: [], pStats: [],
       todayStrip: [], showSkipSection: false, isSkippedToday: false, skipPromptOpen: false, skipReasonInput: '',
       pGoalsView: [], pHasGoals: false, pCanAddGoal: false, pNoGoalsLabel: '', goalMetricChips: [],
       goalSheetOpen: false, goalReadingOpen: false, goalUnitLabel: '', readingGoalName: '', readingGoalLine: '',
@@ -2037,9 +2114,17 @@ class Component extends DCLogic {
       .slice(0, 6).map(e => ({ id: e.id, type: e.type, minutes: e.minutes, whenLabel: this.dLabel(e.date) + (e.startTime ? ' · ' + this.timeLabel(e.startTime) : ''), photoThumb: photoThumb(e.photo), onOpenDetail: () => this.openEntryDetail(e.id) }));
 
     const chipBase = 'padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:14px;font-weight:600;transition:.12s;';
-    const typeChips = S.typeOptions.map(t => ({ label: t, onClick: () => this.setForm({ type: t }),
-      style: chipBase + (S.form.type === t ? 'background:#C7F536;color:#0C0D0A;border-color:#C7F536;' : 'background:#0C0D0A;color:#c9cdbf;') }));
-    const minChips = [15, 30, 45, 60].map(m => ({ label: m + 'm', onClick: () => this.setForm({ minutes: String(m) }) }));
+    const curType = this.formType();
+    const typeChips = this.orderedTypeOptions().map(t => ({ label: t, onClick: () => this.setForm({ type: t }),
+      style: chipBase + (curType === t ? 'background:#C7F536;color:#0C0D0A;border-color:#C7F536;' : 'background:#0C0D0A;color:#c9cdbf;') }));
+    const typeHint = (!S.form.type && !S.editingEntryId && myAll.length)
+      ? 'Picked from what you usually log around now — tap to change.' : '';
+    // Your usual minutes for this type leads the quick-picks (and is the
+    // placeholder); the stock 15/30/45/60 fill the rest.
+    const usualMin = this.usualMinutes(curType);
+    const minList = usualMin ? [usualMin, ...[15, 30, 45, 60].filter(m => m !== usualMin)].slice(0, 4) : [15, 30, 45, 60];
+    const minChips = minList.map(m => ({ label: m + 'm' + (m === usualMin ? ' · usual' : ''), onClick: () => this.setForm({ minutes: String(m) }) }));
+    const minutesPlaceholder = usualMin ? String(usualMin) : '0';
 
     const todayList = myAll.filter(e => e.date === this.today).sort((a, b) => b.createdAt - a.createdAt)
       .map(e => ({ type: e.type, minutes: e.minutes, id: e.id, timeLabel: this.timeLabel(e.startTime) || 'Time not recorded', notes: e.notes,
@@ -2310,7 +2395,7 @@ class Component extends DCLogic {
       me, meScore: meB.total, greeting, heroStatus, monthLabel: this.monthLabel(mk),
       navTabs, statCards, meBars: barsOf(meB),
       recent, hasRecent: recent.length > 0, noRecent: recent.length === 0,
-      form: S.form, typeChips, minChips,
+      form: S.form, typeChips, minChips, typeHint, typeHintShow: !!typeHint, minutesPlaceholder,
       todayEntries: todayList, todayTotal, hasToday: todayList.length > 0, noToday: todayList.length === 0,
       p1, p2, p3, boardRest, hasRest: boardRest.length > 0,
       boardBuddies, hasBuddies: boardBuddies.length > 0,

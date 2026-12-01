@@ -6,6 +6,7 @@ A fitness leaderboard app — log workouts, build a streak, and compete on a mon
 ## Features
 - Create an athlete profile with a name, weekly minute goal, and profile photo
 - Log workouts with exercise type, minutes, a start time (defaults to now, editable), and free-text notes
+  - The form preselects the type you usually log at that time of day (recent sessions and the same weekday count more), orders the type chips by your own use, and offers your usual minutes for that type as the first quick-pick
 - Attach a photo to any workout entry
 - Edit or delete a logged entry within 10 minutes of creating it
 - Click any entry to see its full details, including a full-size photo view
