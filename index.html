@@ -49,6 +49,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
 }
 @media (max-width: 560px){
   .hero{padding:20px !important;}
+  .chip-row button{min-height:40px;}
   .hero-title{font-size:30px !important;}
   .hero-cta{width:100%;}
   .stat-val{font-size:32px !important;}
@@ -371,7 +372,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
 
               <div>
                 <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;">What did you do?</label>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div class="chip-row" style="display:flex;flex-wrap:wrap;gap:8px;">
                   <sc-for list="{{ typeChips }}" as="t" hint-placeholder-count="6">
                     <button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
                   </sc-for>
@@ -822,7 +823,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
             <div style="font-family:Barlow Condensed;font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:.04em;">{{ detailEntry.type }}</div>
-            <div style="color:#9DA391;font-size:13px;margin-top:2px;">{{ detailEntry.whenLabel }}</div>
+            <div style="color:#9DA391;font-size:13px;margin-top:2px;">{{ detailEntry.whoLabel }}{{ detailEntry.whenLabel }}</div>
           </div>
           <button onClick="{{ closeEntryDetail }}" style="width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:#9DA391;cursor:pointer;font-size:16px;flex-shrink:0;" style-hover="color:#F3F5EC;">✕</button>
         </div>
@@ -834,6 +835,17 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         </sc-if>
         <sc-if value="{{ detailEntry.notes }}" hint-placeholder-val="{{ false }}">
           <div style="background:#0C0D0A;border-radius:12px;padding:14px;color:#c9cdbf;font-size:14px;line-height:1.5;white-space:pre-wrap;">{{ detailEntry.notes }}</div>
+        </sc-if>
+        <sc-if value="{{ detailEntry.weightLine }}" hint-placeholder-val="{{ false }}">
+          <div style="color:#4DD4FF;font-size:13px;font-weight:600;">{{ detailEntry.weightLine }}</div>
+        </sc-if>
+        <sc-if value="{{ detailEntry.canAct }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:10px;">
+            <sc-if value="{{ detailEntry.editable }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ detailEntry.onEdit }}" style="flex:1;padding:11px;border-radius:10px;border:1px solid #C7F536;background:transparent;color:#C7F536;font-weight:700;font-size:14px;cursor:pointer;">✎ Edit</button>
+            </sc-if>
+            <button onClick="{{ detailEntry.onDelete }}" style="flex:1;padding:11px;border-radius:10px;border:1px solid rgba(255,106,61,.45);background:transparent;color:#FF6A3D;font-weight:700;font-size:14px;cursor:pointer;">Delete</button>
+          </div>
         </sc-if>
       </div>
     </div>
@@ -2053,6 +2065,8 @@ class Component extends DCLogic {
           // Back to the suggestion for the next one (type '').
           form: { ...f, minutes: '', notes: '', type: '' }, editingEntryId: null,
           entryPhotoFile: null, entryPhotoPreview: null, savingEntry: false,
+          // A new log lands on Home, where the streak and week bar show it.
+          ...(editingId ? {} : { tab: 'home' }),
         });
         this.toast(editingId ? 'Workout updated' : 'Logged ' + min + ' min!');
         // Revalidate attendance/buddy/board state that this log just changed.
@@ -2643,7 +2657,18 @@ class Component extends DCLogic {
       photo: detailSrc.photo,
       photoNode: detailSrc.photo ? React.createElement('img', { src: detailSrc.photo, style: { width: '100%', maxHeight: '220px', objectFit: 'cover', display: 'block' } }) : null,
       whenLabel: this.dLabel(detailSrc.date) + (detailSrc.startTime ? ' · ' + this.timeLabel(detailSrc.startTime) : ''),
+      whoLabel: detailSrc.userId === S.meId ? '' : ((S.users.find(u => u.id === detailSrc.userId) || {}).name || '') + ' · ',
       onOpenPhoto: () => this.openPhotoLightbox(detailSrc.photo),
+      // What the workout counted for in weighted scoring, from its saved weight.
+      weightLine: detailSrc.weight != null
+        ? '⚖ ' + ((this.state.categories.list || []).find(c => c.key === detailSrc.category) || this.resolveCategory(detailSrc.type) || { label: detailSrc.type }).label
+          + ' · ' + (Math.round(detailSrc.weight * 100) / 100) + '× = ' + Math.round((detailSrc.minutes || 0) * detailSrc.weight) + ' weighted pts'
+        : '',
+      // Your own workouts can be changed right here, not only from the lists.
+      canAct: detailSrc.userId === S.meId && !meReadOnly,
+      editable: (Date.now() - new Date(detailSrc.createdAt).getTime()) < 10 * 60 * 1000,
+      onEdit: () => { this.setState({ detailEntryId: null }); this.startEditEntry(detailSrc); },
+      onDelete: () => { this.setState({ detailEntryId: null }); this.requestDeleteEntry(detailSrc.id); },
     } : {};
     const lightboxImgNode = S.photoLightboxUrl ? React.createElement('img', { src: S.photoLightboxUrl, style: { maxWidth: '100%', maxHeight: '100%', borderRadius: '12px', objectFit: 'contain' } }) : null;
 
