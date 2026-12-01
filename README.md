@@ -11,7 +11,7 @@ A fitness leaderboard app — log workouts, build a streak, and compete on a mon
 - Edit or delete a logged entry within 10 minutes of creating it
 - Click any entry to see its full details, including a full-size photo view
 - Monthly leaderboard ranked by activity, streaks, weekly goal hits, and exercise variety
-- Weighted ranking beside it: minutes × the activity's weight (running 1.6×, walking 0.8×, yoga 0.5×, …) for this week, this month or since launch, with per-category totals. The log form previews the multiplier and weighted points as you type; each workout keeps the weight it was logged with, and the regular points board is unchanged
+- Weighted points per workout: minutes × the activity's points per minute, from one table — Running / Jogging, HIIT / CrossFit, Combat / Boxing 1.6 · Lawn tennis / Football 1.5 · Cycling, Swimming 1.4 · Badminton 1.3 · Other Cardio 1.2 · Power Yoga / Vinyasa / Surya Namaskar 1.1 · Gym / Weights 1.0 · Table tennis / Cricket, Bodyweight 0.9 · Brisk walking 0.8 · Gentle Yoga / Stretching 0.7 (30 min of gentle yoga = 21 pts). The log form has one chip per row of that table and previews the multiplier and weighted points as you type; each workout keeps the weight it was logged with. The monthly points board is the only leaderboard
 - Skip a day with an excuse instead of breaking your record silently
 - Workout buddies: everyone is paired up, you both earn a bonus on days you both log, and either of you can poke the other
   - Pairings run for a week and reshuffle every Monday, with the dates shown in the app
@@ -20,7 +20,7 @@ A fitness leaderboard app — log workouts, build a streak, and compete on a mon
 - Push reminders around your usual workout time, plus buddy bonus/penalty recaps
 - A coach card with an AI-written daily suggestion and a month-in-review
 - Per-athlete activity calendar and full workout history
-- Weighted stats on every profile: weighted points this week / month / since launch, top 3 categories, minutes split by category, and month-to-date minutes per category against the same days last month. Tap a category on the weighted board for its own athlete ranking
+- Weighted stats on every profile: weighted points this week / month / since launch, top 3 categories, minutes split by category, and month-to-date minutes per category against the same days last month
 - Works offline: the app shell loads instantly via a service worker, and API calls fail fast with a cached fallback when the backend is unreachable
 
 ## Stack

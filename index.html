@@ -436,13 +436,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         <!-- BOARD -->
         <sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;gap:22px;animation:flbpop .3s ease;">
-            <div style="display:flex;justify-content:center;gap:8px;">
-              <sc-for list="{{ boardModeChips }}" as="m" hint-placeholder-count="2">
-                <button onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button>
-              </sc-for>
-            </div>
-            <sc-if value="{{ isPointsBoard }}" hint-placeholder-val="{{ true }}">
-            <div style="display:flex;flex-direction:column;gap:22px;">
             <div style="display:flex;align-items:center;justify-content:center;gap:18px;">
               <button onClick="{{ prevMonth }}" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#15170F;color:#F3F5EC;cursor:pointer;font-size:20px;" style-hover="border-color:#C7F536;">‹</button>
               <div style="text-align:center;min-width:200px;">
@@ -529,71 +522,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               <div style="font-family:Barlow Condensed;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:#C7F536;margin-bottom:6px;">How points work</div>
               <div style="color:#b9bdaf;font-size:13px;line-height:1.6;">Score = Activity + Streak + Weekly goal + Variety + Buddy + Targets. Every session earns <b style="color:#F3F5EC;">10 pts + 1/min</b>. A live daily streak adds <b style="color:#F3F5EC;">15 pts × days</b>. Hit your weekly minute goal for <b style="color:#F3F5EC;">+50</b>. Mixing exercise types adds <b style="color:#F3F5EC;">+10 each</b>. When you and your <b style="color:#B78BFF;">buddy</b> both log a day, you each get a bonus — if either misses, you both take a hit. Set personal <b style="color:#59E6A6;">targets</b> and each earns up to <b style="color:#F3F5EC;">+40</b> as you close on it, plus <b style="color:#F3F5EC;">+10</b> at the mid-month check-in. Buddies are reshuffled <b style="color:#F3F5EC;">every Monday</b>, pairing whoever's most active with whoever's least. Board resets every month.</div>
             </div>
-            </div>
-            </sc-if>
-
-            <sc-if value="{{ isWeightedBoard }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;flex-direction:column;gap:18px;">
-              <div style="text-align:center;">
-                <div style="font-family:Barlow Condensed;font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.04em;line-height:1;">Weighted ranking</div>
-                <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-top:4px;">{{ wPeriodLabel }}</div>
-              </div>
-              <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;">
-                <sc-for list="{{ wPeriodChips }}" as="c" hint-placeholder-count="3">
-                  <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button>
-                </sc-for>
-              </div>
-              <sc-if value="{{ wCatOpen }}" hint-placeholder-val="{{ false }}">
-                <div style="background:#15170F;border:1px solid rgba(77,212,255,.25);border-radius:18px;padding:16px 14px;">
-                  <div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px;">
-                    <button onClick="{{ closeWeightedCategory }}" style="width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;cursor:pointer;font-size:18px;flex-shrink:0;" style-hover="border-color:#4DD4FF;">‹</button>
-                    <div style="min-width:0;"><div style="font-family:Barlow Condensed;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;line-height:1.1;">{{ wCatTitle }}</div><div style="color:#9DA391;font-size:12px;">{{ wCatSub }}</div></div>
-                  </div>
-                  <sc-for list="{{ wCatRows }}" as="r" hint-placeholder-count="3">
-                    <button onClick="{{ r.onOpen }}" style="{{ r.rowStyle }}">
-                      <div style="width:26px;text-align:center;font-family:Barlow Condensed;font-weight:800;font-size:19px;color:#9DA391;">{{ r.rank }}</div>
-                      <div style="width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:Barlow Condensed;font-weight:800;font-size:16px;color:#0C0D0A;background:{{ r.color }};flex-shrink:0;overflow:hidden;">{{ r.avatarNode }}</div>
-                      <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">{{ r.name }}</div><div style="color:#9DA391;font-size:12px;">{{ r.sub }}</div></div>
-                      <div style="font-family:Barlow Condensed;font-weight:800;font-size:22px;color:#4DD4FF;">{{ r.points }}</div>
-                    </button>
-                  </sc-for>
-                </div>
-              </sc-if>
-              <sc-if value="{{ wCatList }}" hint-placeholder-val="{{ true }}">
-              <div style="display:flex;flex-direction:column;gap:18px;">
-              <sc-if value="{{ wHasRows }}" hint-placeholder-val="{{ false }}">
-                <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:14px;">
-                  <sc-for list="{{ wRows }}" as="r" hint-placeholder-count="4">
-                    <button onClick="{{ r.onOpen }}" style="{{ r.rowStyle }}">
-                      <div style="width:26px;text-align:center;font-family:Barlow Condensed;font-weight:800;font-size:19px;color:#9DA391;">{{ r.rank }}</div>
-                      <div style="width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:Barlow Condensed;font-weight:800;font-size:16px;color:#0C0D0A;background:{{ r.color }};flex-shrink:0;overflow:hidden;">{{ r.avatarNode }}</div>
-                      <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">{{ r.name }}</div><div style="color:#9DA391;font-size:12px;">{{ r.sub }}</div></div>
-                      <div style="font-family:Barlow Condensed;font-weight:800;font-size:22px;color:#4DD4FF;">{{ r.points }}</div>
-                    </button>
-                  </sc-for>
-                </div>
-              </sc-if>
-              <div style="background:#15170F;border:1px solid rgba(77,212,255,.2);border-radius:18px;padding:16px 14px;">
-                <div style="color:#4DD4FF;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin:0 4px 10px;">By category · tap for its ranking</div>
-                <sc-for list="{{ wCats }}" as="c" hint-placeholder-count="4">
-                  <button onClick="{{ c.onOpen }}" style="display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border:none;border-bottom:1px solid rgba(255,255,255,.04);background:transparent;color:#F3F5EC;text-align:left;cursor:pointer;" style-hover="background:rgba(77,212,255,.05);">
-                    <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:700;font-size:14px;">{{ c.label }}</div><span style="background:rgba(77,212,255,.12);color:#4DD4FF;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;">{{ c.weightLabel }}</span></div><div style="color:#9DA391;font-size:12px;">{{ c.sub }}</div></div>
-                    <div style="font-family:Barlow Condensed;font-weight:800;font-size:20px;color:#4DD4FF;">{{ c.points }}</div>
-                  </button>
-                </sc-for>
-                <sc-if value="{{ wNoCats }}" hint-placeholder-val="{{ false }}">
-                  <div style="color:#9DA391;font-size:13px;padding:4px 6px;">Nothing logged in this period yet.</div>
-                </sc-if>
-              </div>
-              </div>
-              </sc-if>
-              <div style="background:rgba(77,212,255,.05);border:1px solid rgba(77,212,255,.18);border-radius:16px;padding:18px 20px;">
-                <div style="font-family:Barlow Condensed;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:#4DD4FF;margin-bottom:6px;">How weighted points work</div>
-                <div style="color:#b9bdaf;font-size:13px;line-height:1.6;">Weighted points = <b style="color:#F3F5EC;">minutes × the activity's weight</b>, so 30 min of running counts for more than 30 min of walking. Each workout keeps the weight it was logged with. Counts workouts from the day weighted scoring started; the regular points board is unchanged.</div>
-                <div style="color:#9DA391;font-size:12px;line-height:1.7;margin-top:8px;">{{ wWeightsText }}</div>
-              </div>
-            </div>
-            </sc-if>
           </div>
         </sc-if>
 
@@ -1001,10 +929,9 @@ class Component extends DCLogic {
     view: 'onboarding', tab: 'home', profileId: null, monthKey: null,
     // type '' = not picked by hand: the form uses formType()'s suggestion.
     form: { date: '', minutes: '', type: '', customType: '', adding: false, time: '', notes: '' },
-    // Weighted scoring (runs beside the points board): categories from the
-    // API, and which board/period the Board tab shows.
+    // Weighted-scoring categories from the API: the log form's type chips,
+    // its multiplier preview and the profile's weighted card.
     categories: { since: null, list: [] },
-    boardMode: 'points', weightedPeriod: 'month', weightedCategory: null,
     nameInput: '', signupPasswordInput: '', goalInput: 150,
     avatarFile: null, avatarPreview: null,  // pending pick, not yet saved
     avatarAdjustOpen: false, avatarFocalX: 50, avatarFocalY: 50, avatarZoom: 100,
@@ -1019,7 +946,9 @@ class Component extends DCLogic {
     savingEntry: false,
     detailEntryId: null,
     photoLightboxUrl: null,
-    typeOptions: ['Running', 'Cycling', 'Gym / Weights', 'Yoga', 'Swimming', 'Walking', 'HIIT', 'Sports'],
+    // Types this athlete added with "+ Custom". The standard chips are the
+    // weighted categories (categoryChips), not a list kept here.
+    typeOptions: [],
     toast: null,
     attendance: [], skipPromptOpen: false, skipReasonInput: '', savingSkip: false,
     creatingUser: false,
@@ -1040,7 +969,10 @@ class Component extends DCLogic {
     try { saved = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) {}
     const meId = (saved && saved.meId) || null;
     const authToken = (saved && saved.authToken) || null;
-    const typeOptions = (saved && saved.typeOptions) || this.state.typeOptions;
+    // Drop the old built-in palette from saved lists; those types now come
+    // from the category chips (Yoga / Walking / Sports were split or renamed).
+    const OLD_PALETTE = ['Running', 'Cycling', 'Gym / Weights', 'Yoga', 'Swimming', 'Walking', 'HIIT', 'Sports'];
+    const typeOptions = ((saved && saved.typeOptions) || []).filter(t => t && !OLD_PALETTE.includes(t));
     // Who to offer as the login default. Prefer the explicitly-remembered last
     // athlete; fall back to a currently-saved session (existing installs that
     // predate this), so the default appears without needing a fresh login.
@@ -1471,7 +1403,10 @@ class Component extends DCLogic {
   // part of the day as the workout being logged. Someone who runs most
   // mornings but does yoga on Sunday evenings gets each one at the right time.
   suggestedType(dateStr, timeStr) {
-    const fallback = this.state.typeOptions[0] || 'Running';
+    return this.chipFor(this.suggestedRawType(dateStr, timeStr));
+  }
+  suggestedRawType(dateStr, timeStr) {
+    const fallback = this.categoryChips()[0] || 'Running';
     const mine = this.myRecentEntries(90);
     if (!mine.length) {
       const any = this.state.entries.filter(e => e.userId === this.state.meId)
@@ -1505,33 +1440,36 @@ class Component extends DCLogic {
   // Median of the athlete's last five sessions of `type`, rounded to 5 — the
   // placeholder and first quick-pick on the minutes field. Null if never done.
   usualMinutes(type) {
+    const k = this.typeKey(type);
     const last = this.state.entries
-      .filter(e => e.userId === this.state.meId && e.type === type && e.minutes > 0)
+      .filter(e => e.userId === this.state.meId && e.minutes > 0 && this.typeKey(e.type) === k)
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 5)
       .map(e => e.minutes).sort((a, b) => a - b);
     if (!last.length) return null;
     return Math.max(5, Math.round(last[Math.floor(last.length / 2)] / 5) * 5);
   }
-  // Type chips in the order this athlete uses them (recent sessions count
-  // more, same two-week half-life as suggestedType), then the rest of the
-  // palette — plus any type they've logged before that this device's palette
-  // doesn't know (custom types otherwise live per device).
+  // Type chips: one per weighted category (the activity table, in its
+  // order), then the athlete's own custom types — only those that don't
+  // belong to a category, so the chips stay the table's. Ordered by this
+  // athlete's use (recent sessions count more, same two-week half-life as
+  // suggestedType), a type counting toward its category's chip.
   orderedTypeOptions() {
     const counts = {};
     const now = this.parse(this.today);
     this.myRecentEntries(90).forEach(e => {
       const age = Math.max(0, (now - this.parse(e.date)) / 86400000);
-      counts[e.type] = (counts[e.type] || 0) + Math.pow(0.5, age / 14);
+      const k = this.typeKey(e.type);
+      counts[k] = (counts[k] || 0) + Math.pow(0.5, age / 14);
     });
-    // A type from history earns a chip only if it's a habit (2+ sessions in
-    // 90 days) — a one-off like a "Test" entry must not become a chip.
+    // A custom type from history earns a chip only if it's a habit (2+
+    // sessions in 90 days) — a one-off like a "Test" entry must not.
     const uses = {};
     this.myRecentEntries(90).forEach(e => { uses[e.type] = (uses[e.type] || 0) + 1; });
-    const all = [...this.state.typeOptions];
-    Object.keys(uses).forEach(t => { if (t && uses[t] >= 2 && !all.includes(t)) all.push(t); });
-    this.categoryChipsToAdd(all).forEach(t => all.push(t));
+    const all = [...this.categoryChips()];
+    const own = [...this.state.typeOptions, ...Object.keys(uses).filter(t => uses[t] >= 2)];
+    own.forEach(t => { if (t && !all.includes(t) && this.isCustomType(t)) all.push(t); });
     return all
-      .map((t, i) => ({ t, i, n: counts[t] || 0 }))
+      .map((t, i) => ({ t, i, n: counts[this.typeKey(t)] || 0 }))
       .sort((a, b) => b.n - a.n || a.i - b.i)
       .map(x => x.t);
   }
@@ -1541,7 +1479,7 @@ class Component extends DCLogic {
     return f.type || this.suggestedType(f.date, f.time);
   }
 
-  // ---- weighted scoring (beside the points board, never replacing it) ----
+  // ---- weighted scoring (profile card + log-form preview) ----
   // Same rule as the backend's pulse.weighted.resolve_category, used only to
   // *preview* the multiplier in the log form — the saved entry carries the
   // weight the server applied, and the board uses that.
@@ -1558,14 +1496,20 @@ class Component extends DCLogic {
     }
     return best || custom;
   }
-  // Category chips the palette doesn't already cover (Boxing, Bodyweight,
-  // Other Cardio...), so every weighted category can be picked directly.
-  categoryChipsToAdd(existing) {
+  // The chip for each category in table order; the fallback mirrors
+  // pulse.weighted.DEFAULT_CATEGORIES for a first open with no backend.
+  categoryChips() {
     const cats = (this.state.categories && this.state.categories.list) || [];
-    const covered = new Set(existing.map(t => { const c = this.resolveCategory(t); return c && c.key; }));
-    return cats.filter(c => c.chip && !covered.has(c.key)).map(c => c.chip);
+    const chips = cats.filter(c => c.chip && c.key !== 'custom').map(c => c.chip);
+    return chips.length ? chips : ['Running', 'HIIT', 'Boxing', 'Lawn tennis / Football', 'Cycling', 'Swimming', 'Badminton',
+      'Other Cardio', 'Power Yoga', 'Gym / Weights', 'Table tennis / Cricket', 'Bodyweight', 'Brisk walking', 'Gentle Yoga'];
   }
-  // [start, end] ISO dates for the weighted board's period, never before the
+  isCustomType(t) { const c = this.resolveCategory(t); return !c || c.key === 'custom'; }
+  // Same category = same habit: "Walking" history counts toward Brisk walking.
+  typeKey(t) { const c = this.resolveCategory(t); return c && c.key !== 'custom' ? 'cat:' + c.key : 'type:' + t; }
+  // A history type shown as its category's chip ("Yoga" → "Gentle Yoga").
+  chipFor(t) { const c = this.resolveCategory(t); return c && c.key !== 'custom' && c.chip ? c.chip : t; }
+  // [start, end] ISO dates for a weighted period, never before the
   // day weighted scoring began.
   weightedWindow(period) {
     const since = (this.state.categories && this.state.categories.since) || '2026-12-01';
@@ -1617,10 +1561,6 @@ class Component extends DCLogic {
     }).sort((a, b) => b.points - a.points || b.minutes - a.minutes);
     return { start, end, users, categories };
   }
-  setBoardMode = (m) => this.setState({ boardMode: m, weightedCategory: null });
-  setWeightedPeriod = (p) => this.setState({ weightedPeriod: p });
-  openWeightedCategory = (key) => this.setState({ weightedCategory: key });
-  closeWeightedCategory = () => this.setState({ weightedCategory: null });
 
   // One athlete's weighted picture for the profile: totals per period, top
   // categories and the minutes split since launch, and minutes per category
@@ -2208,7 +2148,7 @@ class Component extends DCLogic {
       hasPreferredUser: false, preferredUser: { name: '', color: '#C7F536', avatarNode: '', subtitle: '', onSelectLogin: () => {} },
       otherUsers: [], hasOtherUsers: false, showAllUsers: false, otherUsersToggleLabel: '',
       existingUsers: [], nameInput: '', goalInput: 150, toast: null, navTabs: [], statCards: [], meBars: [],
-      recent: [], typeChips: [], minChips: [], typeHint: '', typeHintShow: false, minutesPlaceholder: '0', weightPreview: '', weightPreviewShow: false, boardModeChips: [], isPointsBoard: true, isWeightedBoard: false, wPeriodChips: [], wPeriodLabel: '', wRows: [], wHasRows: false, wCats: [], wHasCats: false, wNoCats: true, wWeightsText: '', wCatOpen: false, wCatList: true, wCatTitle: '', wCatSub: '', wCatRows: [], wCatHasRows: false, pwTotals: [], pwTop: [], pwHasTop: false, pwSplit: [], pwHasSplit: false, pwNoSplit: true, pwProgress: [], pwHasProgress: false, pwProgressLabel: '', todayEntries: [], boardRest: [], calCells: [], calBlanks: [], groupedDays: [], pStats: [],
+      recent: [], typeChips: [], minChips: [], typeHint: '', typeHintShow: false, minutesPlaceholder: '0', weightPreview: '', weightPreviewShow: false, pwTotals: [], pwTop: [], pwHasTop: false, pwSplit: [], pwHasSplit: false, pwNoSplit: true, pwProgress: [], pwHasProgress: false, pwProgressLabel: '', todayEntries: [], boardRest: [], calCells: [], calBlanks: [], groupedDays: [], pStats: [],
       todayStrip: [], showSkipSection: false, isSkippedToday: false, skipPromptOpen: false, skipReasonInput: '',
       pGoalsView: [], pHasGoals: false, pCanAddGoal: false, pNoGoalsLabel: '', goalMetricChips: [],
       goalSheetOpen: false, goalReadingOpen: false, goalUnitLabel: '', readingGoalName: '', readingGoalLine: '',
@@ -2385,7 +2325,11 @@ class Component extends DCLogic {
 
     const chipBase = 'padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:14px;font-weight:600;transition:.12s;';
     const curType = this.formType();
-    const typeChips = this.orderedTypeOptions().map(t => ({ label: t, onClick: () => this.setForm({ type: t }),
+    // The type being logged/edited always shows as a chip, even an older
+    // name ("Yoga") or a custom type that belongs to a category.
+    const typeList = this.orderedTypeOptions();
+    if (curType && !typeList.includes(curType)) typeList.push(curType);
+    const typeChips = typeList.map(t => ({ label: t, onClick: () => this.setForm({ type: t }),
       style: chipBase + (curType === t ? 'background:#C7F536;color:#0C0D0A;border-color:#C7F536;' : 'background:#0C0D0A;color:#c9cdbf;') }));
     const typeHint = (!S.form.type && !S.editingEntryId && myAll.length)
       ? 'Picked from what you usually log around now — tap to change.' : '';
@@ -2407,46 +2351,6 @@ class Component extends DCLogic {
       weightPreview = '⚖ ' + wCat.label + ' · ' + x
         + (mins > 0 ? ' → ' + Math.round(mins * wCat.weight) + ' weighted pts' : ' per minute');
     }
-
-    // ---- weighted board ----
-    const wPeriod = S.weightedPeriod || 'month';
-    const wb = this.weightedBoard(wPeriod);
-    const pillStyle = (on) => 'padding:8px 16px;border-radius:999px;border:1px solid ' + (on ? '#C7F536' : 'rgba(255,255,255,.1)') + ';background:' + (on ? '#C7F536' : '#0C0D0A') + ';color:' + (on ? '#0C0D0A' : '#c9cdbf') + ';cursor:pointer;font-size:13px;font-weight:700;';
-    const boardModeChips = [['points', 'Points'], ['weighted', '⚖ Weighted']].map(([k, label]) => ({ label, onClick: () => this.setBoardMode(k), style: pillStyle((S.boardMode || 'points') === k) }));
-    const sinceLabel = wSince ? 'Since ' + this.dLabel(wSince) : 'All time';
-    const wPeriodChips = [['week', 'This week'], ['month', 'This month'], ['all', sinceLabel]].map(([k, label]) => ({ label, onClick: () => this.setWeightedPeriod(k), style: pillStyle(wPeriod === k) }));
-    const nameOf = (id) => { const u = S.users.find(x => x.id === id); return u ? u.name : ''; };
-    const wRows = wb.users.map((r, i) => {
-      const u = S.users.find(x => x.id === r.id);
-      const isMe = r.id === S.meId;
-      return { ...uv(u), rank: i + 1, points: r.points,
-        sub: r.minutes + ' min · ' + r.sessions + ' session' + (r.sessions === 1 ? '' : 's') + (r.top.length ? ' · ' + r.top.join(', ') : ''),
-        onOpen: () => this.openProfile(r.id),
-        rowStyle: 'display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid ' + (isMe ? '#C7F536' : 'rgba(255,255,255,.05)') + ';background:' + (isMe ? 'rgba(199,245,54,.07)' : 'transparent') + ';cursor:pointer;color:#F3F5EC;text-align:left;margin-bottom:6px;' };
-    });
-    const wCats = wb.categories.map(c => ({ label: c.label, weightLabel: c.weight == null ? '' : (Math.round(c.weight * 100) / 100) + '×',
-      sub: c.minutes + ' min · ' + c.sessions + ' session' + (c.sessions === 1 ? '' : 's') + (c.leader ? ' · top: ' + nameOf(c.leader) : ''),
-      points: c.points, onOpen: () => this.openWeightedCategory(c.key) }));
-    const wPeriodLabel = this.dLabel(wb.start) + ' – ' + this.dLabel(wb.end > this.today && wPeriod === 'all' ? this.today : wb.end);
-    const wWeightsText = ((S.categories && S.categories.list) || []).filter(c => c.key !== 'custom')
-      .map(c => (c.chip || c.label) + ' ' + (Math.round(c.weight * 100) / 100) + '×').join(' · ');
-    const xLabel = (w) => (w == null ? '' : (Math.round(w * 100) / 100) + '×');
-
-    // Category leaderboard (tap a category on the weighted board).
-    const wCatSel = S.weightedCategory ? wb.categories.find(c => c.key === S.weightedCategory) : null;
-    const wCatOpen = !!S.weightedCategory;
-    const wCatMeta = S.weightedCategory ? ((S.categories.list || []).find(c => c.key === S.weightedCategory) || null) : null;
-    const wCatTitle = wCatSel ? wCatSel.label : (wCatMeta ? wCatMeta.label : '');
-    const wCatSub = (wCatSel || wCatMeta ? xLabel((wCatSel || wCatMeta).weight) + ' · ' : '')
-      + (wCatSel ? wCatSel.minutes + ' min · ' + wCatSel.points + ' weighted pts' : 'Nothing logged in this period yet.');
-    const wCatRows = (wCatSel ? wCatSel.ranking : []).map((r, i) => {
-      const u = S.users.find(x => x.id === r.id);
-      const isMe = r.id === S.meId;
-      return { ...uv(u), rank: i + 1, points: r.points,
-        sub: r.minutes + ' min · ' + r.sessions + ' session' + (r.sessions === 1 ? '' : 's'),
-        onOpen: () => this.openProfile(r.id),
-        rowStyle: 'display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid ' + (isMe ? '#4DD4FF' : 'rgba(255,255,255,.05)') + ';background:' + (isMe ? 'rgba(77,212,255,.07)' : 'transparent') + ';cursor:pointer;color:#F3F5EC;text-align:left;margin-bottom:6px;' };
-    });
 
     const todayList = myAll.filter(e => e.date === this.today).sort((a, b) => b.createdAt - a.createdAt)
       .map(e => ({ type: e.type, minutes: e.minutes, id: e.id, timeLabel: this.timeLabel(e.startTime) || 'Time not recorded', notes: e.notes,
@@ -2738,9 +2642,6 @@ class Component extends DCLogic {
       navTabs, statCards, meBars: barsOf(meB),
       recent, hasRecent: recent.length > 0, noRecent: recent.length === 0,
       form: S.form, typeChips, minChips, typeHint, typeHintShow: !!typeHint, minutesPlaceholder, weightPreview, weightPreviewShow: !!weightPreview,
-      boardModeChips, isPointsBoard: (S.boardMode || 'points') !== 'weighted', isWeightedBoard: S.boardMode === 'weighted',
-      wCatOpen, wCatList: !wCatOpen, wCatTitle, wCatSub, wCatRows, wCatHasRows: wCatRows.length > 0, closeWeightedCategory: this.closeWeightedCategory,
-      wPeriodChips, wPeriodLabel, wRows, wHasRows: wRows.length > 0, wCats, wHasCats: wCats.length > 0, wNoCats: wCats.length === 0, wWeightsText,
       todayEntries: todayList, todayTotal, hasToday: todayList.length > 0, noToday: todayList.length === 0,
       p1, p2, p3, boardRest, hasRest: boardRest.length > 0,
       boardBuddies, hasBuddies: boardBuddies.length > 0,
