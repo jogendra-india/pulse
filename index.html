@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pulse — Fitness Leaderboard</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0C0D0A">
@@ -37,7 +37,22 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
 .today-scroll{-webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%);mask-image:linear-gradient(to right, #000 92%, transparent 100%);}
 .today-scroll::-webkit-scrollbar{display:none;}
 .today-scroll{scrollbar-width:none;}
+/* Bottom tab bar: phones navigate with the thumb; the top pills stay on wider screens. */
+.bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,13,10,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.08);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;}
+.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:none;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:6px 0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.bn-ico{width:40px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;transition:.15s;}
+@media (max-width: 720px){
+  .nav-top{display:none !important;}
+  .bottom-nav{display:flex;}
+  .app-main{padding-bottom:120px !important;padding-top:16px !important;}
+  .toast-pos{bottom:calc(92px + env(safe-area-inset-bottom)) !important;}
+}
 @media (max-width: 560px){
+  .hero{padding:20px !important;}
+  .hero-title{font-size:30px !important;}
+  .hero-cta{width:100%;}
+  .stat-val{font-size:32px !important;}
+  .save-bar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:5;background:#15170F;padding:10px 0 4px;margin:0 -2px;box-shadow:0 -14px 18px -10px #15170F;}
   .hdr-me-text{display:none;}
   .hdr-me{padding:6px !important;}
   .hdr-logo{font-size:18px !important;}
@@ -158,8 +173,8 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
       <div style="position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);background:rgba(12,13,10,.82);border-bottom:1px solid rgba(255,255,255,.07);">
         <div class="hdr-row" style="max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
           <div class="hdr-logo" style="font-family:Barlow Condensed;font-weight:800;font-size:26px;letter-spacing:.03em;">PULSE<span style="color:#C7F536;">.</span></div>
-          <div style="display:flex;gap:6px;background:#15170F;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.06);">
-            <sc-for list="{{ navTabs }}" as="t" hint-placeholder-count="3">
+          <div class="nav-top" style="display:flex;gap:6px;background:#15170F;padding:5px;border-radius:999px;border:1px solid rgba(255,255,255,.06);">
+            <sc-for list="{{ navTabs }}" as="t" hint-placeholder-count="4">
               <button onClick="{{ t.onClick }}" class="nav-tab-btn" style="{{ t.style }}">{{ t.label }}</button>
             </sc-for>
           </div>
@@ -176,7 +191,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         </div>
       </div>
 
-      <div style="max-width:1040px;margin:0 auto;padding:24px 20px 90px;">
+      <div class="app-main" style="max-width:1040px;margin:0 auto;padding:24px 20px 90px;">
 
         <sc-if value="{{ showInstallBanner }}" hint-placeholder-val="{{ false }}">
           <div style="position:relative;background:linear-gradient(120deg,rgba(199,245,54,.1),rgba(199,245,54,.03));border:1px solid rgba(199,245,54,.25);border-radius:16px;padding:14px 18px;margin-bottom:18px;">
@@ -201,27 +216,27 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         </sc-if>
 
         <!-- HOME -->
+        <!-- Order = what you need first: today's status and the Log button, this
+             week's goal, the excuse option only when you haven't logged, then
+             the at-a-glance numbers, buddy, coach, recent, and the score maths
+             folded away. -->
         <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;flex-direction:column;gap:18px;animation:flbpop .3s ease;">
-            <div style="background:linear-gradient(120deg,#1c2013,#15170F);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:28px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
-              <div style="min-width:240px;">
-                <div style="font-family:Barlow Condensed;font-weight:800;font-size:40px;line-height:1;text-transform:uppercase;">{{ greeting }}</div>
-                <div style="color:#9DA391;font-size:15px;margin-top:8px;max-width:440px;">{{ heroStatus }}</div>
-              </div>
-              <button onClick="{{ goLog }}" style="padding:16px 26px;border-radius:14px;border:none;background:#C7F536;color:#0C0D0A;font-family:Barlow Condensed;font-weight:800;font-size:22px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;" style-hover="background:#d4ff4d;">＋ Log a workout</button>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;">
-              <sc-for list="{{ statCards }}" as="c" hint-placeholder-count="4">
-                <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:18px;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;">
-                    <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.1em;">{{ c.label }}</div>
-                    <div style="font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;height:17px;transform:translateY(3px);">{{ c.icon }}</div>
-                  </div>
-                  <div style="font-family:Barlow Condensed;font-weight:800;font-size:42px;line-height:1.05;margin-top:8px;color:{{ c.accent }};">{{ c.value }}</div>
-                  <div style="color:#6b7061;font-size:12px;">{{ c.sub }}</div>
+          <div style="display:flex;flex-direction:column;gap:16px;animation:flbpop .3s ease;">
+            <div class="hero" style="background:linear-gradient(120deg,#1c2013,#15170F);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px;">
+              <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;">
+                <div style="min-width:220px;flex:1;">
+                  <div class="hero-title" style="font-family:Barlow Condensed;font-weight:800;font-size:38px;line-height:1;text-transform:uppercase;">{{ greeting }}</div>
+                  <div style="color:#9DA391;font-size:15px;margin-top:8px;max-width:460px;line-height:1.45;">{{ heroStatus }}</div>
                 </div>
-              </sc-for>
+                <button onClick="{{ goLog }}" class="hero-cta" style="padding:16px 26px;border-radius:14px;border:none;background:#C7F536;color:#0C0D0A;font-family:Barlow Condensed;font-weight:800;font-size:22px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap;" style-hover="background:#d4ff4d;">{{ heroCtaLabel }}</button>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px;">
+                  <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;">This week</div>
+                  <div style="font-size:13px;color:#c9cdbf;"><b style="color:#F3F5EC;font-family:Barlow Condensed;font-size:17px;">{{ weekMinutes }}</b> / {{ weekGoal }} min · <span style="color:{{ weekNoteColor }};">{{ weekNote }}</span></div>
+                </div>
+                <div style="height:10px;border-radius:999px;background:#0C0D0A;overflow:hidden;"><div style="height:100%;border-radius:999px;width:{{ weekPct }};background:{{ weekBarColor }};transition:width .4s ease;"></div></div>
+              </div>
             </div>
 
             <sc-if value="{{ showSkipSection }}" hint-placeholder-val="{{ false }}">
@@ -247,6 +262,19 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                 </sc-if>
               </div>
             </sc-if>
+
+            <div class="stat-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+              <sc-for list="{{ statCards }}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.onClick }}" style="text-align:left;background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px;color:#F3F5EC;cursor:pointer;" style-hover="border-color:rgba(199,245,54,.35);">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.1em;">{{ c.label }}</div>
+                    <div style="font-size:15px;line-height:1;">{{ c.icon }}</div>
+                  </div>
+                  <div class="stat-val" style="font-family:Barlow Condensed;font-weight:800;font-size:38px;line-height:1.05;margin-top:6px;color:{{ c.accent }};">{{ c.value }}</div>
+                  <div style="color:#6b7061;font-size:12px;">{{ c.sub }}</div>
+                </button>
+              </sc-for>
+            </div>
 
             <sc-if value="{{ showBuddyCard }}" hint-placeholder-val="{{ false }}">
               <div style="background:linear-gradient(120deg,#1a1726,#15170F);border:1px solid rgba(183,139,255,.25);border-radius:18px;padding:18px 20px;">
@@ -292,23 +320,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
             </sc-if>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
-              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                  <div style="font-family:Barlow Condensed;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.06em;">Score breakdown</div>
-                  <div style="font-family:Barlow Condensed;font-weight:800;font-size:26px;color:#C7F536;">{{ meScore }} <span style="font-size:13px;color:#9DA391;">pts</span></div>
-                </div>
-                <div style="color:#6b7061;font-size:12px;margin-bottom:16px;">{{ monthLabel }}</div>
-                <div style="display:flex;flex-direction:column;gap:13px;">
-                  <sc-for list="{{ meBars }}" as="b" hint-placeholder-count="4">
-                    <div>
-                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#c9cdbf;">{{ b.label }}</span><span style="font-family:Barlow Condensed;font-weight:700;color:{{ b.color }};">{{ b.sign }}{{ b.value }}</span></div>
-                      <div style="height:8px;border-radius:999px;background:#0C0D0A;overflow:hidden;"><div style="height:100%;border-radius:999px;width:{{ b.pct }};background:{{ b.color }};"></div></div>
-                    </div>
-                  </sc-for>
-                </div>
-              </div>
-
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start;">
               <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
                 <div style="font-family:Barlow Condensed;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">Recent activity</div>
                 <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ true }}">
@@ -327,6 +339,26 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                   <div style="color:#6b7061;font-size:14px;padding:24px 0;text-align:center;">No workouts yet — log your first one!</div>
                 </sc-if>
               </div>
+
+              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:18px 20px;">
+                <button onClick="{{ toggleBreakdown }}" style="display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:none;padding:0;cursor:pointer;color:#F3F5EC;text-align:left;">
+                  <div>
+                    <div style="font-family:Barlow Condensed;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.06em;">Score breakdown</div>
+                    <div style="color:#6b7061;font-size:12px;">{{ monthLabel }} · {{ breakdownHint }}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;"><span style="font-family:Barlow Condensed;font-weight:800;font-size:26px;color:#C7F536;">{{ meScore }}</span><span style="color:#9DA391;font-size:14px;">{{ breakdownChevron }}</span></div>
+                </button>
+                <sc-if value="{{ showBreakdown }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:13px;margin-top:16px;">
+                    <sc-for list="{{ meBars }}" as="b" hint-placeholder-count="4">
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="color:#c9cdbf;">{{ b.label }}</span><span style="font-family:Barlow Condensed;font-weight:700;color:{{ b.color }};">{{ b.sign }}{{ b.value }}</span></div>
+                        <div style="height:8px;border-radius:999px;background:#0C0D0A;overflow:hidden;"><div style="height:100%;border-radius:999px;width:{{ b.pct }};background:{{ b.color }};"></div></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
             </div>
           </div>
         </sc-if>
@@ -338,18 +370,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               <div style="font-family:Barlow Condensed;font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.04em;">{{ logFormTitle }}</div>
 
               <div>
-                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Date</label>
-                <input type="date" value="{{ form.date }}" min="{{ entryDateMin }}" max="{{ entryDateMax }}" onInput="{{ onDate }}" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
-                <div style="color:#6b7061;font-size:11px;margin-top:6px;">You can log up to 3 days back — after that the day locks.</div>
-              </div>
-
-              <div>
-                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Start time</label>
-                <input type="time" value="{{ form.time }}" onInput="{{ onTime }}" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
-              </div>
-
-              <div>
-                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;">Type of exercise</label>
+                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;">What did you do?</label>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
                   <sc-for list="{{ typeChips }}" as="t" hint-placeholder-count="6">
                     <button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
@@ -368,16 +389,8 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
 
               <div>
-                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Photo (optional)</label>
-                <div style="display:flex;align-items:center;gap:12px;">
-                  <div style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#0C0D0A;display:flex;align-items:center;justify-content:center;font-size:20px;">{{ entryPhotoNode }}</div>
-                  <label style="cursor:pointer;color:#C7F536;font-size:13px;font-weight:700;">{{ entryPhotoLabel }}<input type="file" accept="image/*" onChange="{{ onEntryPhotoPick }}" style="display:none;" /></label>
-                </div>
-              </div>
-
-              <div>
-                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Minutes</label>
-                <input type="number" value="{{ form.minutes }}" onInput="{{ onMinutes }}" placeholder="{{ minutesPlaceholder }}"style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
+                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">How long? (minutes)</label>
+                <input type="number" value="{{ form.minutes }}" onInput="{{ onMinutes }}" placeholder="{{ minutesPlaceholder }}" inputmode="numeric" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
                 <div style="display:flex;gap:8px;margin-top:8px;">
                   <sc-for list="{{ minChips }}" as="m" hint-placeholder-count="4">
                     <button onClick="{{ m.onClick }}" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#c9cdbf;cursor:pointer;font-size:13px;font-weight:600;" style-hover="border-color:#C7F536;color:#C7F536;">{{ m.label }}</button>
@@ -389,14 +402,33 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
 
               <div>
+                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">When</label>
+                <div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;">
+                  <input type="date" value="{{ form.date }}" min="{{ entryDateMin }}" max="{{ entryDateMax }}" onInput="{{ onDate }}" style="width:100%;min-width:0;padding:12px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
+                  <input type="time" value="{{ form.time }}" onInput="{{ onTime }}" style="width:100%;min-width:0;padding:12px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
+                </div>
+                <div style="color:#6b7061;font-size:11px;margin-top:6px;">Date and start time. You can log up to 3 days back — after that the day locks.</div>
+              </div>
+
+              <div>
                 <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Notes (optional)</label>
                 <textarea value="{{ form.notes }}" onInput="{{ onNotes }}" placeholder="Sets, reps, route, how it felt…" rows="3" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;font-family:inherit;resize:vertical;"></textarea>
               </div>
 
-              <button onClick="{{ addEntry }}" disabled="{{ saveDisabled }}" style="{{ saveButtonStyle }}" style-hover="background:#d4ff4d;">{{ saveButtonContent }}</button>
-              <sc-if value="{{ isEditingEntry }}" hint-placeholder-val="{{ false }}">
-                <button onClick="{{ cancelEditEntry }}" style="background:transparent;border:none;color:#9DA391;cursor:pointer;font-size:13px;padding:2px 0;" style-hover="color:#F3F5EC;">Cancel edit</button>
-              </sc-if>
+              <div>
+                <label style="display:block;color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px;">Photo (optional)</label>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#0C0D0A;display:flex;align-items:center;justify-content:center;font-size:20px;">{{ entryPhotoNode }}</div>
+                  <label style="cursor:pointer;color:#C7F536;font-size:13px;font-weight:700;">{{ entryPhotoLabel }}<input type="file" accept="image/*" onChange="{{ onEntryPhotoPick }}" style="display:none;" /></label>
+                </div>
+              </div>
+
+              <div class="save-bar" style="display:flex;flex-direction:column;gap:6px;">
+                <button onClick="{{ addEntry }}" disabled="{{ saveDisabled }}" style="{{ saveButtonStyle }}" style-hover="background:#d4ff4d;">{{ saveButtonContent }}</button>
+                <sc-if value="{{ isEditingEntry }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ cancelEditEntry }}" style="background:transparent;border:none;color:#9DA391;cursor:pointer;font-size:13px;padding:2px 0;" style-hover="color:#F3F5EC;">Cancel edit</button>
+                </sc-if>
+              </div>
             </div>
 
             <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:22px;">
@@ -444,6 +476,17 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
               <button onClick="{{ nextMonth }}" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#15170F;color:#F3F5EC;cursor:pointer;font-size:20px;" style-hover="border-color:#C7F536;">›</button>
             </div>
+
+            <sc-if value="{{ boardMeShow }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ openMe }}" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;border:1px solid rgba(199,245,54,.35);background:linear-gradient(120deg,rgba(199,245,54,.1),rgba(199,245,54,.02));color:#F3F5EC;cursor:pointer;text-align:left;">
+                <div style="font-family:Barlow Condensed;font-weight:800;font-size:30px;color:#C7F536;min-width:44px;text-align:center;">{{ boardMeRank }}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:15px;">You</div>
+                  <div style="color:#9DA391;font-size:12px;">{{ boardMeLine }}</div>
+                </div>
+                <div style="text-align:right;"><div style="font-family:Barlow Condensed;font-weight:800;font-size:24px;color:#C7F536;line-height:1;">{{ boardMeScore }}</div><div style="color:#6b7061;font-size:11px;">pts</div></div>
+              </button>
+            </sc-if>
 
             <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px 14px;">
               <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;">Today</div>
@@ -518,9 +561,14 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
             </sc-if>
 
-            <div style="background:rgba(199,245,54,.05);border:1px solid rgba(199,245,54,.18);border-radius:16px;padding:18px 20px;">
-              <div style="font-family:Barlow Condensed;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:#C7F536;margin-bottom:6px;">How points work</div>
-              <div style="color:#b9bdaf;font-size:13px;line-height:1.6;">Score = Activity + Streak + Weekly goal + Variety + Buddy + Targets. Every session earns <b style="color:#F3F5EC;">10 pts + 1/min</b>. A live daily streak adds <b style="color:#F3F5EC;">15 pts × days</b>. Hit your weekly minute goal for <b style="color:#F3F5EC;">+50</b>. Mixing exercise types adds <b style="color:#F3F5EC;">+10 each</b>. When you and your <b style="color:#B78BFF;">buddy</b> both log a day, you each get a bonus — if either misses, you both take a hit. Set personal <b style="color:#59E6A6;">targets</b> and each earns up to <b style="color:#F3F5EC;">+40</b> as you close on it, plus <b style="color:#F3F5EC;">+10</b> at the mid-month check-in. Buddies are reshuffled <b style="color:#F3F5EC;">every Monday</b>, pairing whoever's most active with whoever's least. Board resets every month.</div>
+            <div style="background:rgba(199,245,54,.05);border:1px solid rgba(199,245,54,.18);border-radius:16px;padding:16px 20px;">
+              <button onClick="{{ toggleHowPoints }}" style="display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;">
+                <span style="font-family:Barlow Condensed;font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:#C7F536;">How points work</span>
+                <span style="color:#9DA391;font-size:14px;">{{ howPointsChevron }}</span>
+              </button>
+              <sc-if value="{{ showHowPoints }}" hint-placeholder-val="{{ false }}">
+              <div style="color:#b9bdaf;font-size:13px;line-height:1.6;margin-top:8px;">Score = Activity + Streak + Weekly goal + Variety + Buddy + Targets. Every session earns <b style="color:#F3F5EC;">10 pts + 1/min</b>. A live daily streak adds <b style="color:#F3F5EC;">15 pts × days</b>. Hit your weekly minute goal for <b style="color:#F3F5EC;">+50</b>. Mixing exercise types adds <b style="color:#F3F5EC;">+10 each</b>. When you and your <b style="color:#B78BFF;">buddy</b> both log a day, you each get a bonus — if either misses, you both take a hit. Set personal <b style="color:#59E6A6;">targets</b> and each earns up to <b style="color:#F3F5EC;">+40</b> as you close on it, plus <b style="color:#F3F5EC;">+10</b> at the mid-month check-in. Buddies are reshuffled <b style="color:#F3F5EC;">every Monday</b>, pairing whoever's most active with whoever's least. Board resets every month.</div>
+              </sc-if>
             </div>
           </div>
         </sc-if>
@@ -528,8 +576,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
         <!-- PROFILE -->
         <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;gap:16px;animation:flbpop .3s ease;">
-            <button onClick="{{ goBoard }}" style="align-self:flex-start;background:transparent;border:none;color:#9DA391;cursor:pointer;font-size:14px;padding:4px 0;" style-hover="color:#C7F536;">← Leaderboard</button>
-
+            <sc-if value="{{ !pIsMe }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ goBoard }}" style="align-self:flex-start;background:transparent;border:none;color:#9DA391;cursor:pointer;font-size:14px;padding:4px 0;" style-hover="color:#C7F536;">← Leaderboard</button>
+            </sc-if>
             <div style="background:linear-gradient(120deg,#1c2013,#15170F);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
               <div onClick="{{ pView.onEnlarge }}" style="width:72px;height:72px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:Barlow Condensed;font-weight:800;font-size:30px;color:#0C0D0A;background:{{ pView.color }};flex-shrink:0;cursor:pointer;">{{ pView.avatarNode }}</div>
               <div style="flex:1;min-width:180px;">
@@ -557,6 +606,59 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                   <div style="font-family:Barlow Condensed;font-weight:800;font-size:34px;color:{{ c.accent }};line-height:1.1;margin-top:4px;">{{ c.value }}</div>
                 </div>
               </sc-for>
+            </div>
+
+            <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;">🎯 Targets · {{ monthLabel }}</div>
+                <sc-if value="{{ pCanAddGoal }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ openGoalSheet }}" style="padding:8px 14px;border-radius:10px;border:1px solid #59E6A6;background:transparent;color:#59E6A6;font-family:Barlow Condensed;font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;" style-hover="background:rgba(89,230,166,.12);">＋ Add</button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ pHasGoals }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                  <sc-for list="{{ pGoalsView }}" as="g" hint-placeholder-count="2">
+                    <div>
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px;">
+                        <div style="font-weight:700;font-size:15px;">{{ g.name }}</div>
+                        <div style="color:#59E6A6;font-family:Barlow Condensed;font-weight:800;font-size:15px;">{{ g.pct }}</div>
+                      </div>
+                      <div style="height:10px;border-radius:6px;background:#0C0D0A;overflow:hidden;">
+                        <div style="height:100%;width:{{ g.pct }};background:{{ g.barColor }};border-radius:6px;"></div>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap;">
+                        <div style="color:#9DA391;font-size:12px;">{{ g.line }} · {{ g.current }} · <span style="color:#59E6A6;">{{ g.pointsLabel }}</span></div>
+                        <sc-if value="{{ pIsMe }}" hint-placeholder-val="{{ false }}">
+                          <button onClick="{{ g.onUpdate }}" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#F3F5EC;font-size:12px;cursor:pointer;" style-hover="border-color:#59E6A6;color:#59E6A6;">Update</button>
+                        </sc-if>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ !pHasGoals }}" hint-placeholder-val="{{ false }}">
+                <div style="color:#9DA391;font-size:13px;">{{ pNoGoalsLabel }}</div>
+              </sc-if>
+            </div>
+
+            <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
+              <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Activity · {{ monthLabel }}</div>
+              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">M</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">T</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">W</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">T</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">F</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">S</div>
+                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">S</div>
+                <sc-for list="{{ calBlanks }}" as="x" hint-placeholder-count="2"><div></div></sc-for>
+                <sc-for list="{{ calCells }}" as="d" hint-placeholder-count="30">
+                  <div title="{{ d.title }}" style="aspect-ratio:1;border-radius:8px;background:{{ d.color }};border:{{ d.border }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ d.textColor }};">{{ d.day }}</div>
+                </sc-for>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:14px;color:#6b7061;font-size:11px;justify-content:flex-end;">
+                Less <div style="width:12px;height:12px;border-radius:4px;background:#171a10;"></div><div style="width:12px;height:12px;border-radius:4px;background:#3a4a1c;"></div><div style="width:12px;height:12px;border-radius:4px;background:#6f8f22;"></div><div style="width:12px;height:12px;border-radius:4px;background:#9fca2b;"></div><div style="width:12px;height:12px;border-radius:4px;background:#C7F536;"></div> More
+              </div>
             </div>
 
             <div style="background:#15170F;border:1px solid rgba(77,212,255,.2);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px;">
@@ -613,95 +715,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
             </div>
 
             <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-                <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;">🎯 Targets · {{ monthLabel }}</div>
-                <sc-if value="{{ pCanAddGoal }}" hint-placeholder-val="{{ false }}">
-                  <button onClick="{{ openGoalSheet }}" style="padding:8px 14px;border-radius:10px;border:1px solid #59E6A6;background:transparent;color:#59E6A6;font-family:Barlow Condensed;font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;" style-hover="background:rgba(89,230,166,.12);">＋ Add</button>
-                </sc-if>
-              </div>
-              <sc-if value="{{ pHasGoals }}" hint-placeholder-val="{{ true }}">
-                <div style="display:flex;flex-direction:column;gap:16px;">
-                  <sc-for list="{{ pGoalsView }}" as="g" hint-placeholder-count="2">
-                    <div>
-                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px;">
-                        <div style="font-weight:700;font-size:15px;">{{ g.name }}</div>
-                        <div style="color:#59E6A6;font-family:Barlow Condensed;font-weight:800;font-size:15px;">{{ g.pct }}</div>
-                      </div>
-                      <div style="height:10px;border-radius:6px;background:#0C0D0A;overflow:hidden;">
-                        <div style="height:100%;width:{{ g.pct }};background:{{ g.barColor }};border-radius:6px;"></div>
-                      </div>
-                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap;">
-                        <div style="color:#9DA391;font-size:12px;">{{ g.line }} · {{ g.current }} · <span style="color:#59E6A6;">{{ g.pointsLabel }}</span></div>
-                        <sc-if value="{{ pIsMe }}" hint-placeholder-val="{{ false }}">
-                          <button onClick="{{ g.onUpdate }}" style="padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#F3F5EC;font-size:12px;cursor:pointer;" style-hover="border-color:#59E6A6;color:#59E6A6;">Update</button>
-                        </sc-if>
-                      </div>
-                    </div>
-                  </sc-for>
-                </div>
-              </sc-if>
-              <sc-if value="{{ !pHasGoals }}" hint-placeholder-val="{{ false }}">
-                <div style="color:#9DA391;font-size:13px;">{{ pNoGoalsLabel }}</div>
-              </sc-if>
-            </div>
-
-            <sc-if value="{{ pIsMe }}" hint-placeholder-val="{{ false }}">
-              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
-                <div><div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">Weekly goal</div><div style="color:#9DA391;font-size:13px;">Currently {{ pGoal }} min / week</div></div>
-                <div style="display:flex;gap:8px;"><input type="number" value="{{ goalInput }}" onInput="{{ onGoal }}" style="width:110px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" /><button onClick="{{ saveGoal }}" style="padding:0 18px;border-radius:10px;border:1px solid #C7F536;background:transparent;color:#C7F536;font-weight:700;cursor:pointer;">Update</button></div>
-              </div>
-              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 18px;">
-                <div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">Fitness focus</div>
-                <div style="color:#9DA391;font-size:13px;margin-bottom:12px;">What you're training for — your AI coach tailors plans to this.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <sc-for list="{{ focusChips }}" as="fc" hint-placeholder-count="4">
-                    <button onClick="{{ fc.onClick }}" style="{{ fc.style }}">{{ fc.label }}</button>
-                  </sc-for>
-                </div>
-              </div>
-              <sc-if value="{{ meIsAdmin }}" hint-placeholder-val="{{ false }}">
-                <div style="background:#15170F;border:1px solid rgba(255,138,138,.25);border-radius:16px;padding:16px 18px;">
-                  <div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">🛡️ Admin · read-only accounts</div>
-                  <div style="color:#9DA391;font-size:12px;margin-bottom:12px;">Athletes currently locked out. Reactivate when they're back — or set anyone read-only from their profile.</div>
-                  <sc-if value="{{ adminHasDisabled }}" hint-placeholder-val="{{ true }}">
-                    <div style="display:flex;flex-direction:column;gap:10px;">
-                      <sc-for list="{{ adminDisabledList }}" as="d" hint-placeholder-count="2">
-                        <div style="display:flex;align-items:center;gap:12px;">
-                          <div style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:Barlow Condensed;font-weight:800;font-size:15px;color:#0C0D0A;background:{{ d.color }};flex-shrink:0;">{{ d.avatarNode }}</div>
-                          <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">{{ d.name }}</div><div style="color:#9DA391;font-size:11px;">{{ d.reason }}</div></div>
-                          <button onClick="{{ d.onReactivate }}" style="padding:8px 14px;border-radius:9px;border:1px solid #59E6A6;background:transparent;color:#59E6A6;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0;">Reactivate</button>
-                        </div>
-                      </sc-for>
-                    </div>
-                  </sc-if>
-                  <sc-if value="{{ !adminHasDisabled }}" hint-placeholder-val="{{ false }}">
-                    <div style="color:#6b7061;font-size:13px;">No read-only accounts right now. 🎉</div>
-                  </sc-if>
-                </div>
-              </sc-if>
-            </sc-if>
-
-            <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
-              <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Activity · {{ monthLabel }}</div>
-              <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">M</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">T</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">W</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">T</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">F</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">S</div>
-                <div style="text-align:center;color:#6b7061;font-size:11px;font-weight:600;">S</div>
-                <sc-for list="{{ calBlanks }}" as="x" hint-placeholder-count="2"><div></div></sc-for>
-                <sc-for list="{{ calCells }}" as="d" hint-placeholder-count="30">
-                  <div title="{{ d.title }}" style="aspect-ratio:1;border-radius:8px;background:{{ d.color }};border:{{ d.border }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ d.textColor }};">{{ d.day }}</div>
-                </sc-for>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:14px;color:#6b7061;font-size:11px;justify-content:flex-end;">
-                Less <div style="width:12px;height:12px;border-radius:4px;background:#171a10;"></div><div style="width:12px;height:12px;border-radius:4px;background:#3a4a1c;"></div><div style="width:12px;height:12px;border-radius:4px;background:#6f8f22;"></div><div style="width:12px;height:12px;border-radius:4px;background:#9fca2b;"></div><div style="width:12px;height:12px;border-radius:4px;background:#C7F536;"></div> More
-              </div>
-            </div>
-
-            <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
               <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Full history</div>
               <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ true }}">
                 <div style="display:flex;flex-direction:column;gap:16px;">
@@ -737,9 +750,65 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                 <div style="color:#6b7061;font-size:14px;padding:24px 0;text-align:center;">No workouts logged yet.</div>
               </sc-if>
             </div>
+            <sc-if value="{{ pIsMe }}" hint-placeholder-val="{{ false }}">
+              <div style="color:#9DA391;font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin:10px 4px -4px;">Settings</div>
+              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                <div><div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">Weekly goal</div><div style="color:#9DA391;font-size:13px;">Currently {{ pGoal }} min / week</div></div>
+                <div style="display:flex;gap:8px;"><input type="number" value="{{ goalInput }}" onInput="{{ onGoal }}" style="width:110px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" /><button onClick="{{ saveGoal }}" style="padding:0 18px;border-radius:10px;border:1px solid #C7F536;background:transparent;color:#C7F536;font-weight:700;cursor:pointer;">Update</button></div>
+              </div>
+              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 18px;">
+                <div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">Fitness focus</div>
+                <div style="color:#9DA391;font-size:13px;margin-bottom:12px;">What you're training for — your AI coach tailors plans to this.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <sc-for list="{{ focusChips }}" as="fc" hint-placeholder-count="4">
+                    <button onClick="{{ fc.onClick }}" style="{{ fc.style }}">{{ fc.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ meIsAdmin }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#15170F;border:1px solid rgba(255,138,138,.25);border-radius:16px;padding:16px 18px;">
+                  <div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">🛡️ Admin · read-only accounts</div>
+                  <div style="color:#9DA391;font-size:12px;margin-bottom:12px;">Athletes currently locked out. Reactivate when they're back — or set anyone read-only from their profile.</div>
+                  <sc-if value="{{ adminHasDisabled }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                      <sc-for list="{{ adminDisabledList }}" as="d" hint-placeholder-count="2">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                          <div style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:Barlow Condensed;font-weight:800;font-size:15px;color:#0C0D0A;background:{{ d.color }};flex-shrink:0;">{{ d.avatarNode }}</div>
+                          <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">{{ d.name }}</div><div style="color:#9DA391;font-size:11px;">{{ d.reason }}</div></div>
+                          <button onClick="{{ d.onReactivate }}" style="padding:8px 14px;border-radius:9px;border:1px solid #59E6A6;background:transparent;color:#59E6A6;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0;">Reactivate</button>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ !adminHasDisabled }}" hint-placeholder-val="{{ false }}">
+                    <div style="color:#6b7061;font-size:13px;">No read-only accounts right now. 🎉</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;">
+                <div style="font-family:Barlow Condensed;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;">Account</div>
+                <div style="display:flex;gap:8px;">
+                  <input type="password" value="{{ newPasswordInput }}" onInput="{{ onNewPasswordInput }}" placeholder="New password" style="flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:16px;outline:none;" />
+                  <button onClick="{{ saveNewPassword }}" style="padding:0 16px;border-radius:10px;border:1px solid #C7F536;background:transparent;color:#C7F536;font-weight:700;cursor:pointer;">Change</button>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button onClick="{{ me.onEnlarge }}" style="padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#F3F5EC;font-size:13px;font-weight:600;cursor:pointer;" style-hover="border-color:#C7F536;">Change profile photo</button>
+                  <button onClick="{{ logout }}" style="padding:9px 14px;border-radius:10px;border:1px solid rgba(255,106,61,.4);background:transparent;color:#FF6A3D;font-size:13px;font-weight:600;cursor:pointer;" style-hover="background:rgba(255,106,61,.1);">Log out</button>
+                </div>
+              </div>
+            </sc-if>
           </div>
         </sc-if>
 
+      </div>
+
+      <div class="bottom-nav">
+        <sc-for list="{{ bottomTabs }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.onClick }}" class="bn-btn" style="color:{{ t.color }};">
+            <span class="bn-ico" style="background:{{ t.bg }};">{{ t.icon }}</span>
+            {{ t.label }}
+          </button>
+        </sc-for>
       </div>
     </div>
   </sc-if>
@@ -911,7 +980,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
   </sc-if>
 
   <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#C7F536;color:#0C0D0A;padding:12px 22px;border-radius:999px;font-family:Barlow Condensed;font-weight:800;font-size:16px;letter-spacing:.05em;text-transform:uppercase;z-index:50;animation:flbtoast 1.8s ease forwards;box-shadow:0 8px 30px rgba(0,0,0,.45);">{{ toast }}</div>
+    <div class="toast-pos" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#C7F536;color:#0C0D0A;padding:12px 22px;border-radius:999px;font-family:Barlow Condensed;font-weight:800;font-size:16px;letter-spacing:.05em;text-transform:uppercase;z-index:50;animation:flbtoast 1.8s ease forwards;box-shadow:0 8px 30px rgba(0,0,0,.45);">{{ toast }}</div>
   </sc-if>
 
 </div>
@@ -1889,6 +1958,8 @@ class Component extends DCLogic {
   }, () => this.save());
   setTab = (t) => { this.setState({ tab: t }); this.refreshData(); };
   goLog = () => this.setTab('log');
+  toggleBreakdown = () => this.setState({ showBreakdown: !this.state.showBreakdown });
+  toggleHowPoints = () => this.setState({ showHowPoints: !this.state.showHowPoints });
   goBoard = () => this.setTab('board');
   openMe = () => this.openProfile(this.state.meId);
   openProfile = (id) => {
@@ -2150,7 +2221,7 @@ class Component extends DCLogic {
     if (!S.ready) return { notReady: true, showOnboarding: false, showApp: false, hasUsers: false, showJumpBackIn: false,
       hasPreferredUser: false, preferredUser: { name: '', color: '#C7F536', avatarNode: '', subtitle: '', onSelectLogin: () => {} },
       otherUsers: [], hasOtherUsers: false, showAllUsers: false, otherUsersToggleLabel: '',
-      existingUsers: [], nameInput: '', goalInput: 150, toast: null, navTabs: [], statCards: [], meBars: [],
+      existingUsers: [], nameInput: '', goalInput: 150, toast: null, navTabs: [], bottomTabs: [], statCards: [], meBars: [],
       recent: [], typeChips: [], minChips: [], typeHint: '', typeHintShow: false, minutesPlaceholder: '0', weightPreview: '', weightPreviewShow: false, pwTotals: [], pwTop: [], pwHasTop: false, pwSplit: [], pwHasSplit: false, pwNoSplit: true, pwProgress: [], pwHasProgress: false, pwProgressLabel: '', todayEntries: [], boardRest: [], calCells: [], calBlanks: [], groupedDays: [], pStats: [],
       todayStrip: [], showSkipSection: false, isSkippedToday: false, skipPromptOpen: false, skipReasonInput: '',
       pGoalsView: [], pHasGoals: false, pCanAddGoal: false, pNoGoalsLabel: '', goalMetricChips: [],
@@ -2183,6 +2254,14 @@ class Component extends DCLogic {
       r.rowStyle = 'display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border-radius:14px;border:1px solid ' + (r.isMe ? '#C7F536' : 'rgba(255,255,255,.05)') + ';background:' + (r.isMe ? 'rgba(199,245,54,.07)' : 'transparent') + ';cursor:pointer;color:#F3F5EC;text-align:left;margin-bottom:6px;'; });
 
     const p1 = rows[0] || null, p2 = rows[1] || null, p3 = rows[2] || null;
+    // Your place in the month being viewed, and what the next place takes.
+    const boardMe = rows.find(r => r.id === S.meId) || null;
+    const boardAbove = boardMe && boardMe.rank > 1 ? rows[boardMe.rank - 2] : null;
+    const boardBelow = boardMe ? rows[boardMe.rank] : null;
+    const boardMeLine = !boardMe ? ''
+      : (boardAbove ? (boardAbove.score - boardMe.score) + ' pts behind ' + (boardAbove.name || '').split(' ')[0] + ' (#' + (boardMe.rank - 1) + ')'
+        : boardBelow ? 'Top of the board — ' + (boardMe.score - boardBelow.score) + ' pts clear' : 'Top of the board')
+        + ' · 🔥 ' + boardMe.streak + ' · ' + boardMe.minutes + ' min';
     const boardRest = rows.slice(3);
 
     // ---- today's attendance strip ----
@@ -2247,8 +2326,10 @@ class Component extends DCLogic {
 
     // ---- AI coach cards ----
     const ins = S.insights || {};
-    const showAiPlan = !!(S.meId && ins.daily && ins.daily.date === this.today);
-    const showAiReview = !!(S.meId && ins.monthly) && S.reviewSeen !== ins.monthly.month;
+    // Coach card and last month's review only when there's actual text.
+    const hasText = (x) => !!(x && typeof x.content === 'string' && x.content.trim());
+    const showAiPlan = !!(S.meId && ins.daily && ins.daily.date === this.today && hasText(ins.daily));
+    const showAiReview = !!(S.meId && hasText(ins.monthly)) && S.reviewSeen !== ins.monthly.month;
     const aiPlanText = showAiPlan ? ins.daily.content : '';
     const aiReviewTitle = showAiReview ? ('📊 ' + ins.monthly.month_label + ' — your review') : '';
     const aiReviewText = showAiReview ? ins.monthly.content : '';
@@ -2296,11 +2377,29 @@ class Component extends DCLogic {
       ? '🔥 ' + todayCount + ' workout' + (todayCount > 1 ? 's' : '') + ' logged today — your streak is alive at ' + meStreak + ' days.'
       : (meStreak > 0 ? "Don't break your " + meStreak + "-day streak — log today's session." : 'Log your first workout to start a streak.');
 
+    const heroCtaLabel = todayCount > 0 ? '＋ Log another' : '＋ Log a workout';
+
+    // This calendar week (Mon–Sun) against your weekly minute goal.
+    const thisWeek = this.weekKey(new Date());
+    const weekMinutes = myAll.filter(e => this.weekKey(this.parse(e.date)) === thisWeek).reduce((t, e) => t + (e.minutes || 0), 0);
+    const weekGoal = meUser ? this.userGoal(S.meId) : 150;
+    const weekDone = weekMinutes >= weekGoal;
+    const weekPct = Math.min(100, Math.round(weekMinutes / Math.max(1, weekGoal) * 100)) + '%';
+    const weekNote = weekDone ? 'goal hit · +50' : (weekGoal - weekMinutes) + ' min to go';
+
+    // Rank card says how far the next place is, not just the place.
+    const meScoreRow = meRow ? meRow.score : 0;
+    const above = meRank && meRank > 1 ? rows[meRank - 2] : null;
+    const below = meRank ? rows[meRank] : null;
+    const rankSub = !meRank ? 'of ' + rows.length + ' athletes'
+      : above ? (above.score - meScoreRow) + ' pts behind #' + (meRank - 1)
+      : below ? 'leading by ' + (meScoreRow - below.score) + ' pts' : 'of ' + rows.length + ' athletes';
+
     const statCards = [
-      { label: 'Streak', value: meStreak, sub: meMonthStreak + ' this month · ' + (meStreak === 1 ? 'day' : 'days') + ' overall', icon: '🔥', accent: '#FF6A3D' },
-      { label: 'Score · ' + this.monShort(nowMK), value: meB.total, sub: 'this month', icon: '⚡', accent: '#C7F536' },
-      { label: 'Rank', value: meRank ? '#' + meRank : '—', sub: 'of ' + rows.length + ' athletes', icon: '🏆', accent: '#FFD23F' },
-      { label: 'Minutes', value: meB.minutes, sub: meB.sessions + ' sessions', icon: '⏱', accent: '#4DD4FF' },
+      { label: 'Streak', value: meStreak, sub: (meStreak === 1 ? 'day' : 'days') + ' in a row · ' + meMonthStreak + ' this month', icon: '🔥', accent: '#FF6A3D', onClick: this.openMe },
+      { label: 'Score · ' + this.monShort(nowMK), value: meB.total, sub: 'tap for the breakdown', icon: '⚡', accent: '#C7F536', onClick: () => this.setState({ showBreakdown: true }) },
+      { label: 'Rank', value: meRank ? '#' + meRank : '—', sub: rankSub, icon: '🏆', accent: '#FFD23F', onClick: this.goBoard },
+      { label: 'Minutes', value: meB.minutes, sub: meB.sessions + ' session' + (meB.sessions === 1 ? '' : 's') + ' this month', icon: '⏱', accent: '#4DD4FF', onClick: this.openMe },
     ];
 
     const barsOf = (b) => {
@@ -2498,10 +2597,17 @@ class Component extends DCLogic {
 
     const navBase = 'padding:9px 18px;border-radius:999px;border:none;cursor:pointer;font-family:Barlow Condensed;font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;transition:.15s;';
     const viewingOtherProfile = S.tab === 'profile' && !!S.profileId && S.profileId !== S.meId;
-    const navTabs = [['home', 'Home'], ['log', 'Log'], ['board', 'Board']]
-      .filter(t => t[0] !== 'log' || !viewingOtherProfile)
-      .map(t => ({ label: t[1], onClick: () => this.setTab(t[0]),
-        style: navBase + (S.tab === t[0] ? 'background:#C7F536;color:#0C0D0A;' : 'background:transparent;color:#9DA391;') }));
+    // 'me' is your own profile; someone else's profile lights no tab.
+    const onMe = S.tab === 'profile' && !viewingOtherProfile;
+    const tabOn = (k) => (k === 'me' ? onMe : S.tab === k);
+    const tabGo = (k) => (k === 'me' ? this.openMe() : this.setTab(k));
+    const navTabs = [['home', 'Home'], ['log', 'Log'], ['board', 'Board'], ['me', 'Me']]
+      .map(t => ({ label: t[1], onClick: () => tabGo(t[0]),
+        style: navBase + (tabOn(t[0]) ? 'background:#C7F536;color:#0C0D0A;' : 'background:transparent;color:#9DA391;') }));
+    const bottomTabs = [['home', 'Home', '🏠'], ['log', 'Log', '＋'], ['board', 'Board', '🏆'], ['me', 'Me', '👤']]
+      .map(([k, label, icon]) => ({ label, icon, onClick: () => tabGo(k),
+        color: tabOn(k) ? '#C7F536' : '#9DA391',
+        bg: tabOn(k) ? 'rgba(199,245,54,.16)' : (k === 'log' ? 'rgba(199,245,54,.08)' : 'transparent') }));
 
     const existingUsers = S.users.map(u => { const b = this.scoreBreakdown(u.id, nowMK);
       const streak = this.currentStreak(u.id);
@@ -2610,9 +2716,10 @@ class Component extends DCLogic {
       savingEntry: !!S.savingEntry, saveDisabled,
       saveButtonStyle, saveButtonContent,
       createButtonStyle, createButtonContent, creatingUser: !!S.creatingUser,
-      showInstallBanner: !!S.canInstall && !S.installBannerDismissed,
+      // Banners only on Home, and one at a time (install first).
+      showInstallBanner: S.tab === 'home' && !!S.canInstall && !S.installBannerDismissed,
       installApp: this.installApp, dismissInstallBanner: this.dismissInstallBanner,
-      showPushBanner: S.pushSupported && !S.pushEnabled && !S.pushBannerDismissed && !!S.meId,
+      showPushBanner: S.tab === 'home' && !(S.canInstall && !S.installBannerDismissed) && S.pushSupported && !S.pushEnabled && !S.pushBannerDismissed && !!S.meId,
       enablePush: this.enablePush, dismissPushBanner: this.dismissPushBanner,
       enablePushLabel: S.enablingPush ? 'Enabling…' : 'Enable',
       showAiPlan, aiPlanText, showAiReview, aiReviewTitle, aiReviewText,
@@ -2642,7 +2749,13 @@ class Component extends DCLogic {
       toggleCustom: this.toggleCustom, addType: this.addType, addEntry: this.addEntry,
       saveGoal: this.saveGoal, prevMonth: this.prevMonth, nextMonth: this.nextMonth,
       me, meScore: meB.total, greeting, heroStatus, monthLabel: this.monthLabel(mk),
-      navTabs, statCards, meBars: barsOf(meB),
+      navTabs, bottomTabs, statCards, meBars: barsOf(meB),
+      heroCtaLabel, weekMinutes, weekGoal, weekPct, weekNote,
+      boardMeShow: !!boardMe, boardMeRank: boardMe ? '#' + boardMe.rank : '', boardMeScore: boardMe ? boardMe.score : 0, boardMeLine,
+      showHowPoints: !!S.showHowPoints, toggleHowPoints: this.toggleHowPoints, howPointsChevron: S.showHowPoints ? '▴' : '▾',
+      weekBarColor: weekDone ? '#59E6A6' : '#C7F536', weekNoteColor: weekDone ? '#59E6A6' : '#9DA391',
+      showBreakdown: !!S.showBreakdown, toggleBreakdown: this.toggleBreakdown,
+      breakdownChevron: S.showBreakdown ? '▴' : '▾', breakdownHint: S.showBreakdown ? 'how your points add up' : 'tap to see how it adds up',
       recent, hasRecent: recent.length > 0, noRecent: recent.length === 0,
       form: S.form, typeChips, minChips, typeHint, typeHintShow: !!typeHint, minutesPlaceholder, weightPreview, weightPreviewShow: !!weightPreview,
       todayEntries: todayList, todayTotal, hasToday: todayList.length > 0, noToday: todayList.length === 0,
