@@ -11,6 +11,7 @@ A fitness leaderboard app — log workouts, build a streak, and compete on a mon
 - Edit or delete a logged entry within 10 minutes of creating it
 - Click any entry to see its full details, including a full-size photo view
 - Monthly leaderboard ranked by activity, streaks, weekly goal hits, and exercise variety
+- Weighted ranking beside it: minutes × the activity's weight (running 1.6×, walking 0.8×, yoga 0.5×, …) for this week, this month or since launch, with per-category totals. The log form previews the multiplier and weighted points as you type; each workout keeps the weight it was logged with, and the regular points board is unchanged
 - Skip a day with an excuse instead of breaking your record silently
 - Workout buddies: everyone is paired up, you both earn a bonus on days you both log, and either of you can poke the other
   - Pairings run for a week and reshuffle every Monday, with the dates shown in the app
