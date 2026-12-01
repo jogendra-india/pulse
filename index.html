@@ -601,6 +601,17 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
               </div>
             </sc-if>
 
+            <!-- Month picker: score, breakdown, rank, targets, calendar and history
+                 below all follow it (same month as the Board). -->
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:8px;">
+              <button onClick="{{ prevMonth }}" style="width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;cursor:pointer;font-size:20px;flex-shrink:0;" style-hover="border-color:#C7F536;">‹</button>
+              <div style="text-align:center;min-width:0;">
+                <div style="font-family:Barlow Condensed;font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.04em;line-height:1;">{{ monthLabel }}</div>
+                <div style="color:#9DA391;font-size:11px;margin-top:3px;">{{ pMonthHint }}</div>
+              </div>
+              <button onClick="{{ nextMonth }}" style="{{ nextMonthStyle }}" style-hover="border-color:#C7F536;">›</button>
+            </div>
+
             <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px 20px;">
               <button onClick="{{ toggleProfileBreakdown }}" style="display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:none;padding:0;cursor:pointer;color:#F3F5EC;text-align:left;">
                 <div>
@@ -738,7 +749,10 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
             </div>
 
             <div style="background:#15170F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:20px;">
-              <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Full history</div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px;">
+                <div style="font-family:Barlow Condensed;font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.06em;">History · {{ monthLabel }}</div>
+                <div style="color:#9DA391;font-size:12px;">{{ pHistorySummary }}</div>
+              </div>
               <sc-if value="{{ hasHistory }}" hint-placeholder-val="{{ true }}">
                 <div style="display:flex;flex-direction:column;gap:16px;">
                   <sc-for list="{{ groupedDays }}" as="g" hint-placeholder-count="4">
@@ -773,7 +787,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                 </sc-if>
               </sc-if>
               <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
-                <div style="color:#6b7061;font-size:14px;padding:24px 0;text-align:center;">No workouts logged yet.</div>
+                <div style="color:#6b7061;font-size:14px;padding:24px 0;text-align:center;">No workouts in {{ monthLabel }}.</div>
               </sc-if>
             </div>
             <sc-if value="{{ pIsMe }}" hint-placeholder-val="{{ false }}">
@@ -2625,7 +2639,8 @@ class Component extends DCLogic {
         border: ds === this.today ? '2px solid #C7F536' : '1px solid rgba(255,255,255,.05)', textColor: level >= 3 ? '#0C0D0A' : '#6b7061' };
     });
 
-    const pEntries = S.entries.filter(e => e.userId === pid).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt);
+    // The profile shows one month at a time (the month picker above it).
+    const pEntries = S.entries.filter(e => e.userId === pid && this.monthKeyOf(this.parse(e.date)) === mk).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt);
     const gmap = {}; const order = [];
     pEntries.forEach(e => {
       if (!gmap[e.date]) { gmap[e.date] = { date: e.date, dateLabel: this.dLabel(e.date), items: [], total: 0 }; order.push(e.date); }
@@ -2825,6 +2840,10 @@ class Component extends DCLogic {
       onSkipReason: this.onSkipReason, submitSkip: this.submitSkip,
       savingSkip: !!S.savingSkip, submitSkipLabel: S.savingSkip ? 'Filing…' : 'Lock in excuse',
       cancelSkipToday: () => this.cancelSkipToday(mySkip && mySkip.skipId),
+      pHistorySummary: pB.sessions + ' session' + (pB.sessions === 1 ? '' : 's') + ' · ' + pB.minutes + ' min',
+      pMonthHint: mk === nowMK ? 'This month · tap ‹ for earlier months' : 'Past month',
+      nextMonthStyle: 'width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0C0D0A;color:#F3F5EC;font-size:20px;flex-shrink:0;'
+        + (mk >= nowMK ? 'opacity:.3;cursor:default;' : 'cursor:pointer;'),
       showProfileBreakdown: !!S.showProfileBreakdown, toggleProfileBreakdown: this.toggleProfileBreakdown,
       pBreakdownChevron: S.showProfileBreakdown ? '▴' : '▾', pBreakdownHint: S.showProfileBreakdown ? 'activity, streak, goal, variety, buddy, targets' : 'tap to see the calculation',
       pView, pIsMe, pScore: pB.total, pStreak, pRankLabel: pRank ? '#' + pRank : '—', pGoal, pStats, pBars: barsOf(pB),
