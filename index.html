@@ -1396,8 +1396,11 @@ class Component extends DCLogic {
   myRecentEntries(days) {
     const floor = new Date(); floor.setDate(floor.getDate() - days);
     const f = this.fmt(floor);
-    return this.state.entries.filter(e => e.userId === this.state.meId && e.date >= f);
+    return this.state.entries.filter(e => e.userId === this.state.meId && e.date >= f && !this.isTestType(e.type));
   }
+  // "Test", "test 2", "Testing"... — trial entries never become a chip or
+  // the preselected type.
+  isTestType(t) { return /^test(ing)?( \d+| entry| workout)?$/.test(this.normType(t)); }
   // The exercise type to preselect: what this athlete usually logs, leaning
   // toward recent sessions (two-week half-life), the same weekday and the same
   // part of the day as the workout being logged. Someone who runs most
@@ -1409,7 +1412,7 @@ class Component extends DCLogic {
     const fallback = this.categoryChips()[0] || 'Running';
     const mine = this.myRecentEntries(90);
     if (!mine.length) {
-      const any = this.state.entries.filter(e => e.userId === this.state.meId)
+      const any = this.state.entries.filter(e => e.userId === this.state.meId && !this.isTestType(e.type))
         .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
       return any ? any.type : fallback;
     }
@@ -1467,7 +1470,7 @@ class Component extends DCLogic {
     this.myRecentEntries(90).forEach(e => { uses[e.type] = (uses[e.type] || 0) + 1; });
     const all = [...this.categoryChips()];
     const own = [...this.state.typeOptions, ...Object.keys(uses).filter(t => uses[t] >= 2)];
-    own.forEach(t => { if (t && !all.includes(t) && this.isCustomType(t)) all.push(t); });
+    own.forEach(t => { if (t && !all.includes(t) && this.isCustomType(t) && !this.isTestType(t)) all.push(t); });
     return all
       .map((t, i) => ({ t, i, n: counts[this.typeKey(t)] || 0 }))
       .sort((a, b) => b.n - a.n || a.i - b.i)
