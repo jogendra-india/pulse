@@ -20,6 +20,7 @@ A fitness leaderboard app — log workouts, build a streak, and compete on a mon
 - Push reminders around your usual workout time, plus buddy bonus/penalty recaps
 - A coach card with an AI-written daily suggestion and a month-in-review
 - Per-athlete activity calendar and full workout history
+- Weighted stats on every profile: weighted points this week / month / since launch, top 3 categories, minutes split by category, and month-to-date minutes per category against the same days last month. Tap a category on the weighted board for its own athlete ranking
 - Works offline: the app shell loads instantly via a service worker, and API calls fail fast with a cached fallback when the backend is unreachable
 
 ## Stack
