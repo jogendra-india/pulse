@@ -745,6 +745,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55
                     </div>
                   </sc-for>
                 </div>
+                <sc-if value="{{ historyMore }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ toggleHistoryAll }}" style="margin-top:14px;width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#c9cdbf;font-size:13px;font-weight:600;cursor:pointer;" style-hover="border-color:#C7F536;color:#C7F536;">{{ historyMoreLabel }}</button>
+                </sc-if>
               </sc-if>
               <sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}">
                 <div style="color:#6b7061;font-size:14px;padding:24px 0;text-align:center;">No workouts logged yet.</div>
@@ -1960,10 +1963,11 @@ class Component extends DCLogic {
   goLog = () => this.setTab('log');
   toggleBreakdown = () => this.setState({ showBreakdown: !this.state.showBreakdown });
   toggleHowPoints = () => this.setState({ showHowPoints: !this.state.showHowPoints });
+  toggleHistoryAll = () => this.setState({ historyAll: !this.state.historyAll });
   goBoard = () => this.setTab('board');
   openMe = () => this.openProfile(this.state.meId);
   openProfile = (id) => {
-    const p = { tab: 'profile', profileId: id };
+    const p = { tab: 'profile', profileId: id, historyAll: false };
     if (id === this.state.meId) { const u = this.state.users.find(x => x.id === id); if (u) p.goalInput = u.goal || 150; }
     this.setState(p);
     this.refreshData();
@@ -2789,7 +2793,10 @@ class Component extends DCLogic {
       pReadOnly, meIsAdmin, pAdminCanAct, pAdminActionLabel, pAdminAction, pAdminActionStyle,
       adminDisabledList, adminHasDisabled,
       calBlanks, calCells,
-      groupedDays, hasHistory: groupedDays.length > 0, noHistory: groupedDays.length === 0,
+      // Ten most recent days by default; the rest one tap away.
+      groupedDays: S.historyAll ? groupedDays : groupedDays.slice(0, 10), hasHistory: groupedDays.length > 0, noHistory: groupedDays.length === 0,
+      historyMore: groupedDays.length > 10, toggleHistoryAll: this.toggleHistoryAll,
+      historyMoreLabel: S.historyAll ? 'Show fewer' : 'Show all ' + groupedDays.length + ' days',
     };
   }
 }
