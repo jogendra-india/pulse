@@ -1408,8 +1408,15 @@ class Component extends DCLogic {
     const ref = this.parse(dateStr || this.today);
     const part = (h) => (h < 11 ? 0 : h < 16 ? 1 : 2); // morning / afternoon / evening
     const myPart = part(Number((timeStr || this.nowTimeStr()).slice(0, 2)));
+    // Only habits are suggested: types done 2+ times in the window. A single
+    // odd entry ("Test", a one-time trek) never becomes the default — unless
+    // nothing qualifies yet, then any recent type will do.
+    const uses = {};
+    mine.forEach(e => { uses[e.type] = (uses[e.type] || 0) + 1; });
+    const habitual = mine.filter(e => uses[e.type] >= 2);
+    const pool = habitual.length ? habitual : mine;
     const score = {};
-    for (const e of mine) {
+    for (const e of pool) {
       const d = this.parse(e.date);
       const age = Math.max(0, (ref - d) / 86400000);
       let w = Math.pow(0.5, age / 14);
@@ -1443,9 +1450,12 @@ class Component extends DCLogic {
       const age = Math.max(0, (now - this.parse(e.date)) / 86400000);
       counts[e.type] = (counts[e.type] || 0) + Math.pow(0.5, age / 14);
     });
-    const everLogged = this.state.entries.filter(e => e.userId === this.state.meId).map(e => e.type);
+    // A type from history earns a chip only if it's a habit (2+ sessions in
+    // 90 days) — a one-off like a "Test" entry must not become a chip.
+    const uses = {};
+    this.myRecentEntries(90).forEach(e => { uses[e.type] = (uses[e.type] || 0) + 1; });
     const all = [...this.state.typeOptions];
-    everLogged.forEach(t => { if (t && !all.includes(t)) all.push(t); });
+    Object.keys(uses).forEach(t => { if (t && uses[t] >= 2 && !all.includes(t)) all.push(t); });
     this.categoryChipsToAdd(all).forEach(t => all.push(t));
     return all
       .map((t, i) => ({ t, i, n: counts[t] || 0 }))
